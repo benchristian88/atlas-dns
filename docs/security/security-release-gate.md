@@ -12,10 +12,13 @@ finding or defined release-blocking security property remains unresolved.
   Evidence: `make test`, `make test-race`, and `make test-integration` with a
   disposable PostgreSQL database.
 - [x] Go code and dependency graph pass static/vulnerability checks.
-  Evidence: `go vet ./...`, `go mod verify`, and pinned
-  `govulncheck@v1.7.0 ./...` in CI and release workflows.
+  Evidence: `go vet ./...`, `go mod verify`, and
+  `govulncheck -show verbose ./...` with the `v1.10.0` scanner pinned in CI and
+  release workflows.
 - [x] Production frontend dependencies have no known npm vulnerability.
   Evidence: `npm audit --omit=dev` in CI and release workflows.
+- [x] The complete frontend dependency tree, including development packages,
+  passes `npm audit --include=dev` in CI and release workflows.
 - [x] Every protected API route rejects an unauthenticated direct HTTP request.
   Evidence: `TestProtectedRouteInventoryRequiresAuthentication`.
 - [x] Missing, tampered, and expired sessions are rejected.
@@ -50,13 +53,16 @@ finding or defined release-blocking security property remains unresolved.
   Evidence: control-plane, reconciliation, operation, and integration suites.
 - [x] Production frontend type-check, lint, test, and build pass.
   Evidence: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-- [x] Native controller, migration, and backup commands build for Linux amd64
-  and arm64; release archive creation/checksums pass.
+- [x] The native controller, migration, backup, and admin commands build for
+  Linux amd64 and arm64, and the release archives pass checksum verification.
   Evidence: release workflow `make release-artifacts` plus local cross-builds.
 
 The checkboxes describe required controls, not permanent claims about a future
 commit. Review the command output for the exact release candidate before signing
 off.
+
+The [1.1.2 remediation record](1.1.2-remediation.md) lists the dependency
+changes, advisory dispositions, and local validation for Phase C.
 
 ## Manual release checks
 
@@ -71,6 +77,10 @@ off.
   npm dependencies, and container images using authoritative upstream sources.
 - [ ] Review Go release notes between toolchain baselines and triage `npm
   outdated`; do not bundle unrelated major upgrades only for version currency.
+- [ ] Review all remaining findings against the exact candidate. Record the
+  advisory ID, affected version, reachability, and disposition for each
+  finding, including the package and module results from verbose
+  `govulncheck` and any lower-severity npm findings.
 - [ ] Build and scan the production multi-platform image in the hosted release
   environment, review its SBOM/provenance, and inspect base-image findings.
 - [ ] Run integration tests against disposable PostgreSQL and fake/controlled

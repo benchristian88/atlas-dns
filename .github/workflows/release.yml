@@ -93,8 +93,10 @@ jobs:
           make test
           make test-race
           npm --prefix web audit --omit=dev
-          go install golang.org/x/vuln/cmd/govulncheck@v1.7.0
-          govulncheck ./...
+          npm --prefix web audit --include=dev
+          go mod verify
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          govulncheck -show verbose ./...
       - name: Build native release archives and checksums
         env:
           ATLAS_DNS_VERSION: ${{ steps.release.outputs.version }}

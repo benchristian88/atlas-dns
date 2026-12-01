@@ -53,10 +53,14 @@ jobs:
       - name: Audit production frontend dependencies
         working-directory: web
         run: npm audit --omit=dev
+      - name: Audit all frontend dependencies
+        working-directory: web
+        run: npm audit --include=dev
       - name: Audit Go dependencies
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.7.0
-          govulncheck ./...
+          go mod verify
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          govulncheck -show verbose ./...
       - name: Build release inputs
         run: make build
       - name: Validate production container definition

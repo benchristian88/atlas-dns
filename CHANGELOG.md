@@ -7,6 +7,17 @@ interfaces.
 
 ## 1.1.2 - Unreleased
 
+### Security
+
+- Updated Vite to 6.4.6, Vitest and its mocker to 4.1.12, and
+  `source-map-js` to 1.3.0 to resolve the frontend security advisories.
+- Raised the minimum Go version to 1.27.4 and updated `golang.org/x/text` to
+  0.44.0 and `golang.org/x/crypto` to 0.59.0 to resolve the Go scan findings.
+- Added a full npm audit alongside the production-only audit in CI and
+  release builds. Both workflows now use verbose govulncheck 1.10.0.
+  The [1.1.2 remediation record](docs/security/1.1.2-remediation.md)
+  lists the advisory dispositions and validation results.
+
 ### Fixed
 
 - AdGuard Home nodes using non-standard DNS ports can be observed, imported,

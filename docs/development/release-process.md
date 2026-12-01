@@ -12,10 +12,10 @@ release candidate and `vX.Y.Z` / `X.Y.Z` for a final release. For the current
 release, development builds report `1.1.1-dev`, candidates use
 `v1.1.1-rc.N`, and the final release is `v1.1.1`.
 
-The preferred Go compiler/runtime for 1.1.1 is 1.27.1: CI and the Docker builder
-pin it, while `go.mod` keeps its `go 1.27.0` minimum and declares
-`toolchain go1.27.1`. Native scripts inherit module-aware toolchain selection.
-Check `go version` and `go version -m` on release binaries during qualification.
+Go 1.27.4 is the minimum build version and the compiler/runtime pinned in CI,
+the release workflow, and the Docker builder. Native scripts use the same
+minimum through module-aware toolchain selection. Check `go version` and
+`go version -m` on release binaries during qualification.
 
 ## Candidate gate
 
@@ -23,8 +23,10 @@ Check `go version` and `go version -m` on release binaries during qualification.
 2. Update the changelog, compatibility matrix, support policy, upgrade notes,
    and any schema/API documentation affected by the release.
 3. Run formatting, lint, full Go tests and race tests, frontend unit/Axe/assets/
-   type/lint/build checks, integration tests, production dependency audit, and
-   documentation link/identity checks.
+   type/lint/build checks, integration tests, full and production-only npm
+   audits, Go module verification, verbose `govulncheck`, and documentation
+   link/identity checks. Record advisory dispositions in the
+   [security release gate](../security/security-release-gate.md).
 4. Review migrations as append-only, replay the full chain into a clean empty
    database, and exercise every supported prior-release upgrade baseline.
 5. Create and preflight a branded backup, restore it offline into a new empty
@@ -94,7 +96,14 @@ GitHub may require the repository owner to make the first GHCR package public
 and confirm its repository association. That one-time setting is an explicit
 external gate; anonymous pull must be retested afterwards.
 
-## Current v1.1.1 qualification
+## v1.1.2 qualification
+
+Use the [Phase C remediation record](../security/1.1.2-remediation.md) when
+reviewing the candidate. Run the hosted gates against the reviewed commit
+and carry the non-default DNS port and wildcard listener regression checks
+into acceptance testing.
+
+## v1.1.1 qualification
 
 The v1.1.1 candidate inherits the v1.1 database/runtime and security boundaries.
 The `v1.1.0 → v1.1.1` update adds no migrations and keeps canonical schema v2.
