@@ -77,6 +77,8 @@ tags. It checks again before creating the GitHub Release. A branch dispatch
 creates a missing tag at that exact commit with the Git references API. A
 tag-triggered run requires the existing remote tag. The image build pulls
 fresh base images and reruns package upgrades in each Trixie stage.
+The builders run on the build host's architecture. Go cross-compiles for
+each target, and each runtime installs packages for its own architecture.
 
 Stable `vX.Y.Z` publishes image tags `X.Y.Z`, `X.Y`, `X`, and `latest`.
 Prereleases such as `vX.Y.Z-rc.N` publish only their exact version tag and never

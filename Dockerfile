@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:22-trixie-slim AS web
+FROM --platform=$BUILDPLATFORM node:22-trixie-slim AS web
 RUN apt-get -o APT::Update::Error-Mode=any update \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --with-new-pkgs --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
@@ -10,25 +10,28 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-FROM golang:1.27.4-trixie AS controller
+FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie AS controller
 RUN apt-get -o APT::Update::Error-Mode=any update \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --with-new-pkgs --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 ARG VERSION=1.1.2-dev
 ARG COMMIT=unknown
 ARG BUILT_AT=unknown
+ARG TARGETOS
+ARG TARGETARCH
+ENV CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH}
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN mkdir -p /tmp/go-build && \
-    CGO_ENABLED=0 GOCACHE=/tmp/go-build GOTMPDIR=/tmp/go-build go build -p 1 -trimpath \
+    GOCACHE=/tmp/go-build GOTMPDIR=/tmp/go-build go build -p 1 -trimpath \
     -ldflags "-s -w -X github.com/benchristian88/atlas-dns/internal/version.Version=${VERSION} -X github.com/benchristian88/atlas-dns/internal/version.Commit=${COMMIT} -X github.com/benchristian88/atlas-dns/internal/version.BuiltAt=${BUILT_AT}" \
     -o /out/atlas-dns ./cmd/controller
-RUN CGO_ENABLED=0 GOCACHE=/tmp/go-build GOTMPDIR=/tmp/go-build go build -p 1 -trimpath \
+RUN GOCACHE=/tmp/go-build GOTMPDIR=/tmp/go-build go build -p 1 -trimpath \
     -ldflags "-s -w -X github.com/benchristian88/atlas-dns/internal/version.Version=${VERSION} -X github.com/benchristian88/atlas-dns/internal/version.Commit=${COMMIT} -X github.com/benchristian88/atlas-dns/internal/version.BuiltAt=${BUILT_AT}" \
     -o /out/atlas-dns-backup ./cmd/atlas-dns-backup
-RUN CGO_ENABLED=0 GOCACHE=/tmp/go-build GOTMPDIR=/tmp/go-build go build -p 1 -trimpath \
+RUN GOCACHE=/tmp/go-build GOTMPDIR=/tmp/go-build go build -p 1 -trimpath \
     -ldflags "-s -w -X github.com/benchristian88/atlas-dns/internal/version.Version=${VERSION} -X github.com/benchristian88/atlas-dns/internal/version.Commit=${COMMIT} -X github.com/benchristian88/atlas-dns/internal/version.BuiltAt=${BUILT_AT}" \
     -o /out/atlas-dns-admin ./cmd/atlas-dns-admin
 
