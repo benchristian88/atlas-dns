@@ -8,7 +8,9 @@
 - `release-artifacts.sh` builds self-contained Linux amd64/arm64 archives,
   production Compose and environment inputs, the installer, licence, and
   SHA-256 checksums. It adds an SPDX JSON SBOM when `syft` is installed. Set
-  `ATLAS_DNS_VERSION` explicitly; existing output is never overwritten.
+  `ATLAS_DNS_VERSION` explicitly. The script requires the Go version in
+  `go.mod` (currently 1.27.4) or later and uses module-aware toolchain selection.
+  It refuses to overwrite existing output.
 
 Scripts are development/release tooling, not a second installation guide. They
 must not print secrets or silently change existing runtime credentials.

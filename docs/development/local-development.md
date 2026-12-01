@@ -2,17 +2,17 @@
 
 ## Prerequisites
 
-- Go 1.27.1 (the preferred project toolchain).
+- Go 1.27.4 or later.
 - Node.js 22 and npm.
 - `make` and `rg`.
 - PostgreSQL 17 when running database integration tests or the controller.
 
-The module retains `go 1.27.0` as its minimum version and declares
-`toolchain go1.27.1` for local development/builds. With the normal
-`GOTOOLCHAIN=auto`, an older Go installation selects/downloads Go 1.27.1.
-Docker and CI pin that patch explicitly. Makefile and release scripts invoke the
-module-aware `go` command, so no separate version pin is needed. Confirm the
-selected compiler with `go version`; no new language features are introduced.
+The `go 1.27.4` directive sets the minimum version and implicitly selects
+Go 1.27.4 as the toolchain baseline. With the default `GOTOOLCHAIN=auto`, an
+older Go installation selects or downloads a suitable compiler. With
+`GOTOOLCHAIN=local`, older compilers reject the module. CI, the release workflow,
+and the Docker builder pin 1.27.4. The Makefile and native release script use
+the module-aware `go` command. Confirm the selected compiler with `go version`.
 See [Go toolchain selection](https://go.dev/doc/toolchain).
 
 ## Build and unit tests
@@ -25,6 +25,7 @@ make test
 make test-race
 make build
 npm --prefix web run typecheck
+npm --prefix web run test:assets
 ```
 
 The integration package skips when `TEST_DATABASE_URL` is absent. To require the PostgreSQL migration/API workflow, create an empty test database and run:
