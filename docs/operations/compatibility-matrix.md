@@ -51,3 +51,12 @@ simultaneously healthy and manageable in the same controller.
 encrypted endpoint URIs from `/control/status.dns_addresses`. See the
 [sanitised live validation evidence](release-1.1.1.md#live-encrypted-dns-validation).
 This real-world test used v0.107.79, not AdGuard Home v1.x.
+
+Atlas v1.1.2 supports the port-qualified plain listener addresses that AdGuard
+Home reports in `/control/status` for non-standard DNS ports. IPv4 and bracketed
+IPv6 entries can include a port matching `dns_port`. Atlas stores the port
+separately from canonical bind addresses, including scoped IPv6, and accepts
+DoH/DoT/DoQ URIs as informational metadata. See the
+[listener identity contract](../api/node-api.md#listener-identity).
+Automated fixtures cover the non-standard port behavior. Live non-standard port
+validation remains pending.

@@ -5,6 +5,16 @@ All notable changes to Atlas DNS Controller are documented in this file.
 The stable 1.x line follows Semantic Versioning for documented public
 interfaces.
 
+## 1.1.2 - Unreleased
+
+### Fixed
+
+- AdGuard Home nodes using non-standard DNS ports can be observed, imported,
+  and verified during deployment. Explicit listener ports must match `dns_port`,
+  and node-specific `bindHosts` stores canonical IPs with IPv6 zones preserved.
+  Thanks to [stevenwcarter](https://github.com/stevenwcarter) for
+  [PR #45](https://github.com/benchristian88/atlas-dns/pull/45).
+
 ## 1.1.1 - Unreleased
 
 ### Maintenance
