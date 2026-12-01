@@ -50,12 +50,15 @@ for [PR #46](https://github.com/benchristian88/atlas-dns/pull/46).
 
 - The frontend lockfile includes Vite 6.4.6, Vitest and `@vitest/mocker`
   4.1.12, and `source-map-js` 1.3.0. The Vitest upgrade removed `tinypool`.
+- The full candidate npm audit flagged GHSA-37g9-w4hg-h9qr in `ws`. The
+  development lockfile now selects patched `ws` 8.23.1 within jsdom's existing
+  dependency range.
 - The minimum and pinned Go toolchain is Go 1.27.4. `golang.org/x/text` is
   now 0.44.0 and `golang.org/x/crypto` is 0.59.0, with accompanying `x/sync`
   and `x/sys` updates.
 - CI and release builds audit the full npm tree and the production tree,
   verify Go modules, and run verbose govulncheck 1.10.0. Advisory-by-advisory
-  dispositions and Phase C validation are in the
+  dispositions and qualification history are in the
   [1.1.2 security remediation record](../security/1.1.2-remediation.md).
 
 ## Upgrade from v1.1.1

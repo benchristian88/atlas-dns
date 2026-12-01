@@ -139,7 +139,8 @@ version, and platform under test.
   pulls, architecture manifest, attestations, stable tags, Compose, installer,
   and update awareness after publication. Confirm security fixes are on the
   repository default branch and verify Dependabot alerts #1–#6 close after
-  GitHub rescans. Investigate any alert that remains open.
+  GitHub rescans. Check the disposition of any alert for GHSA-37g9-w4hg-h9qr
+  and investigate any release-related alert that remains open.
 
 ## v1.1.1 qualification
 

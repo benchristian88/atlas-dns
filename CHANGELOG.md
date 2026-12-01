@@ -14,6 +14,8 @@ The first candidate is `v1.1.2-rc.1`. See the
 
 - Updated Vite to 6.4.6, Vitest and its mocker to 4.1.12, and
   `source-map-js` to 1.3.0 to resolve the frontend security advisories.
+- Updated the transitive development dependency `ws` to 8.23.1 to resolve
+  GHSA-37g9-w4hg-h9qr, found by the full candidate npm audit.
 - Raised the minimum Go version to 1.27.4 and updated `golang.org/x/text` to
   0.44.0 and `golang.org/x/crypto` to 0.59.0 to resolve the Go scan findings.
 - Added a full npm audit alongside the production-only audit in CI and
