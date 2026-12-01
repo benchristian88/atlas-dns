@@ -71,6 +71,13 @@ uses the repository `GITHUB_TOKEN` to create `vX.Y.Z` or `vX.Y.Z-rc.N` as the
 GitHub Release and publish the linked GHCR package; no personal access token is
 required.
 
+Before building a publish-enabled image, the workflow verifies that an
+existing remote tag resolves to the checked-out commit, including annotated
+tags. It checks again before creating the GitHub Release. A branch dispatch
+creates a missing tag at that exact commit with the Git references API. A
+tag-triggered run requires the existing remote tag. The image build pulls
+fresh base images and reruns package upgrades in each Trixie stage.
+
 Stable `vX.Y.Z` publishes image tags `X.Y.Z`, `X.Y`, `X`, and `latest`.
 Prereleases such as `vX.Y.Z-rc.N` publish only their exact version tag and never
 move `latest`. The workflow refuses to replace an existing exact GitHub Release

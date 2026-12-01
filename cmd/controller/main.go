@@ -73,7 +73,7 @@ func run() error {
 	}
 	userAdministration := useradmin.NewService(store, authService)
 	backupService := backup.NewService(configuration.DatabaseURL, configuration.CredentialEncryptionKey, configuration.PGDumpPath, store)
-	controllerUpdates := updates.NewService(store, configuration.InstallationType)
+	controllerUpdates := updates.NewService(store, configuration.InstallationType, nil)
 	fallbackRuntime := systemsettings.RuntimeSettings{
 		SessionDuration: configuration.SessionDuration, NodeHealthInterval: configuration.NodeHealthInterval,
 		NodeRequestTimeout: configuration.NodeRequestTimeout, StatisticsPollInterval: configuration.StatisticsPollInterval,

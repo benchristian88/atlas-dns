@@ -41,6 +41,11 @@ jobs:
       - name: Install frontend dependencies
         working-directory: web
         run: npm ci
+      - name: Install PostgreSQL 17 backup clients
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "${GITHUB_PATH}"
       - name: Check formatting
         run: make fmt-check
       - name: Lint and vet

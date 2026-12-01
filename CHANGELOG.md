@@ -17,6 +17,9 @@ See the [1.1.2 release notes](docs/operations/release-1.1.2.md).
   GHSA-37g9-w4hg-h9qr.
 - Raised the minimum Go version to 1.27.4 and updated `golang.org/x/text` to
   0.44.0 and `golang.org/x/crypto` to 0.59.0 to resolve the Go scan findings.
+- Moved the frontend builder, Go builder, and controller runtime to Debian 13
+  Trixie and applied available package updates. The runtime includes the Debian
+  fixes for CVE-2025-6020, CVE-2026-124851, and CVE-2026-85091.
 - Added a full npm audit alongside the production-only audit in CI and
   release builds. Both workflows now use verbose govulncheck 1.10.0.
   The [1.1.2 remediation record](docs/security/1.1.2-remediation.md)
@@ -36,6 +39,10 @@ See the [1.1.2 release notes](docs/operations/release-1.1.2.md).
   [PR #46](https://github.com/benchristian88/atlas-dns/pull/46)
 - Release bundles pin the included Docker Compose environment sample to the
   bundled release version.
+- Controller update checks rebuild their cache after Standard and Full backup
+  restores and honor the restored update-check setting.
+- Manual Release runs bind the release tag to the exact commit used to build
+  the artifacts and reject tags that point to another commit.
 
 ### Compatibility
 

@@ -67,6 +67,10 @@ Set `TEST_DATABASE_URL` to a disposable PostgreSQL 17 database:
 TEST_DATABASE_URL='postgres://…' make test-integration
 ```
 
+The offline backup tests use PostgreSQL 17 `pg_dump` and `pg_restore` on
+`PATH`. Give the test role permission to create disposable databases on the
+test server. The tests create and remove their own source and restore targets.
+
 Every migration should exercise up behavior and preservation from the previous
 schema; down behavior is development-only and may require disposable state.
 Integration tests cover transactions, locks/concurrency, foreign-key conflicts,
