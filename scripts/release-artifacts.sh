@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 go_command=${GO:-go}
-release_version=${ATLAS_DNS_VERSION:?set ATLAS_DNS_VERSION, for example 1.0.1 or 1.0.1-rc.1}
+release_version=${ATLAS_DNS_VERSION:?set ATLAS_DNS_VERSION to the version to package}
 release_version=${release_version#v}
 case ${release_version} in
   *[!0-9A-Za-z.+-]*|'') echo "ATLAS_DNS_VERSION contains unsupported characters" >&2; exit 1 ;;
@@ -43,7 +43,8 @@ for architecture in amd64 arm64; do
 done
 
 cp "${repo_dir}/compose.yaml" "${release_dir}/compose.yaml"
-cp "${repo_dir}/.env.example" "${release_dir}/atlas-dns.env.example"
+sed "s/^ATLAS_DNS_VERSION=.*/ATLAS_DNS_VERSION=${release_version}/" \
+  "${repo_dir}/.env.example" > "${release_dir}/atlas-dns.env.example"
 cp "${repo_dir}/scripts/install-systemd.sh" "${release_dir}/install-systemd.sh"
 cp "${repo_dir}/LICENSE" "${release_dir}/LICENSE"
 

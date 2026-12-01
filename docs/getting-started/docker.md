@@ -15,15 +15,18 @@ it does not compile source.
 Go, Node.js, npm, a repository checkout, privileged mode, a Docker socket mount,
 and DNS port exposure are not required.
 
-## Install 1.1.1
+## Install a published release
 
-Create a deployment directory and download the versioned production inputs from
-the GitHub Release:
+Choose the exact published version and download its production inputs. The
+example uses stable `1.1.1`. For release qualification, substitute the exact
+prerelease version once it has been published.
 
 ```bash
+version=1.1.1
+release_base="https://github.com/benchristian88/atlas-dns/releases/download/v${version}"
 mkdir atlas-dns && cd atlas-dns
-curl -fsSLO https://github.com/benchristian88/atlas-dns/releases/download/v1.1.1/compose.yaml
-curl -fsSLo .env https://github.com/benchristian88/atlas-dns/releases/download/v1.1.1/atlas-dns.env.example
+curl -fsSLO "${release_base}/compose.yaml"
+curl -fsSLo .env "${release_base}/atlas-dns.env.example"
 ```
 
 Generate three independent values:
@@ -36,14 +39,14 @@ openssl rand -base64 32
 
 Edit `.env`. Set `POSTGRES_PASSWORD`, `SESSION_SECRET`, and
 `CREDENTIAL_ENCRYPTION_KEY` to those values, set `PUBLIC_BASE_URL` to the
-browser-visible origin, and keep `ATLAS_DNS_VERSION=1.1.1`. The database
-password must use URL-safe characters because Compose interpolates it into
-`DATABASE_URL`.
+browser-visible origin, and confirm `ATLAS_DNS_VERSION` matches `version`.
+The database password must use URL-safe characters because Compose
+interpolates it into `DATABASE_URL`.
 
 Validate, pull, and start the published image:
 
 ```bash
-docker compose config
+docker compose config --quiet
 docker compose pull
 docker compose up -d
 docker compose ps
@@ -59,7 +62,7 @@ Guide. The named PostgreSQL volume is authoritative persistent state;
 ```bash
 curl --fail http://127.0.0.1:8080/health
 curl --fail http://127.0.0.1:8080/ready
-docker image inspect ghcr.io/benchristian88/atlas-dns:1.1.1
+docker image inspect "ghcr.io/benchristian88/atlas-dns:${version}"
 ```
 
 Then verify login, About version metadata, one node connection, Operational
@@ -121,6 +124,7 @@ Source builds are contributor workflows only. From a checkout, developers may
 run:
 
 ```bash
+export ATLAS_DNS_VERSION=1.1.2-dev
 docker compose -f compose.yaml -f compose.dev.yaml build
 docker compose -f compose.yaml -f compose.dev.yaml up -d
 ```

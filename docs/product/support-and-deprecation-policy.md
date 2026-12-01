@@ -44,8 +44,8 @@ backup archives/passphrases, private Query Log data, or raw node responses.
   practical; urgent security removals may use a shorter window.
 - Database internals, browser-local state, logs, and undocumented implementation
   details are not public APIs.
-- Pre-1.0 installations and backups are not a supported upgrade source. Rebuild
-  and install Atlas DNS Controller 1.0 fresh.
+- For a pre-1.0 deployment, start with a fresh installation of a supported
+  Atlas DNS Controller 1.x release.
 
 ## Unsupported cases
 

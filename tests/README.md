@@ -19,6 +19,9 @@ behavior:
   onboarding/runtime/notification persistence, v1.0.2 runtime upgrade,
   Operational History isolation, Audit Log keyset/redaction behavior, and the
   MFA enrollment/challenge/recovery/host-reset flow.
+- `release_1_1_2_wildcard_test.go` covers the authenticated wildcard draft,
+  validation, deployment, and drift workflow with a controlled AdGuard Home
+  API fixture.
 
 The suite requires PostgreSQL 17 and an explicitly supplied connection URL:
 
@@ -35,5 +38,5 @@ together.
 The direct `go test ./tests/integration` command skips PostgreSQL cases when
 `TEST_DATABASE_URL` is unset. Those skips confirm only that the suite compiles;
 they are not a release-qualification pass. `make test-integration` fails early
-when the variable is absent. Full PostgreSQL fresh-install and supported
-v1.0.2-upgrade validation remains required before the v1.1 release candidate.
+when the variable is absent. The [release process](../docs/development/release-process.md)
+requires fresh-install and supported upgrade qualification for each candidate.
