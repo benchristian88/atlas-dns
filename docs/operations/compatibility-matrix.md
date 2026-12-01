@@ -60,3 +60,15 @@ DoH/DoT/DoQ URIs as informational metadata. See the
 [listener identity contract](../api/node-api.md#listener-identity).
 Automated fixtures cover the non-standard port behavior. Live non-standard port
 validation remains pending.
+
+Atlas v1.1.2 also supports explicitly chosen wildcard listener overrides for
+nodes whose interface addresses change. AdGuard Home's
+[`appendDNSAddrsWithIfaces` in v0.107.79](https://github.com/AdguardTeam/AdGuardHome/blob/v0.107.79/internal/home/control.go#L34-L63)
+enumerates interfaces without filtering by the wildcard's address family.
+The [comparison rule](../architecture/configuration-model.md#wildcard-listener-overrides)
+accepts IPv4 and IPv6 enumeration while keeping the plain DNS port and
+any explicitly required addresses strict. Status evidence cannot establish
+the actual configured bind. Use the
+[draft API](../api/controller-api.md#wildcard-listener-override) to opt in.
+Automated tests use local AdGuard Home API fixtures. Live wildcard validation
+remains pending.

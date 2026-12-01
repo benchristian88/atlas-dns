@@ -86,7 +86,12 @@ func TestUpdateDraftAfterMultiNodeImport(t *testing.T) {
 }
 
 func TestManagedDifferencesIgnoreObservedCompatibilityMetadata(t *testing.T) {
-	desired := configuration.Document{SchemaVersion: configuration.SchemaVersion, Shared: configuration.Shared{DNS: configuration.DNS{UpstreamDNS: []string{"1.1.1.1"}}}, Unsupported: []configuration.Unsupported{{Section: "tls_mutation", Reason: "inventory only"}}}
+	desired := configuration.Document{
+		SchemaVersion: configuration.SchemaVersion,
+		Shared:        configuration.Shared{DNS: configuration.DNS{UpstreamDNS: []string{"1.1.1.1"}}},
+		NodeSpecific:  configuration.NodeSpecific{BindHosts: []string{"192.0.2.10"}, DNSPort: 53},
+		Unsupported:   []configuration.Unsupported{{Section: "tls_mutation", Reason: "inventory only"}},
+	}
 	observed := desired
 	observed.Unsupported = []configuration.Unsupported{{Section: "dhcp", Reason: "unavailable"}}
 	observed.ObservedOnly.TLS = configuration.TLSStatus{Enabled: true, ServerName: "dns.example"}
@@ -101,7 +106,10 @@ func TestManagedDifferencesDetectDHCPConfigurationResetButIgnoreLeaseReset(t *te
 		Enabled: true, InterfaceName: "eth0",
 		IPv4: configuration.DHCPIPv4{Gateway: "192.0.2.1", SubnetMask: "255.255.255.0", RangeStart: "192.0.2.100", RangeEnd: "192.0.2.200", LeaseDuration: 3600},
 	}
-	desired := configuration.Document{SchemaVersion: configuration.SchemaVersion, NodeSpecific: configuration.NodeSpecific{DHCP: dhcp}}
+	desired := configuration.Document{
+		SchemaVersion: configuration.SchemaVersion,
+		NodeSpecific:  configuration.NodeSpecific{BindHosts: []string{"192.0.2.10"}, DNSPort: 53, DHCP: dhcp},
+	}
 	leasesReset := desired
 	leasesReset.ObservedOnly.DHCPLeases = []configuration.DHCPLease{}
 	if differences := managedDifferences(desired, leasesReset); len(differences) != 0 {

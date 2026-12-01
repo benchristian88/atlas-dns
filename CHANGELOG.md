@@ -14,6 +14,11 @@ interfaces.
   and node-specific `bindHosts` stores canonical IPs with IPv6 zones preserved.
   Thanks to [stevenwcarter](https://github.com/stevenwcarter) for
   [PR #45](https://github.com/benchristian88/atlas-dns/pull/45).
+- A node with an explicitly selected wildcard listener override (`0.0.0.0`
+  or `::`) can validate, deploy, and reconcile as its interface addresses
+  change. Atlas still verifies the plain DNS port and every explicit address
+  in the override. Thanks to [stevenwcarter](https://github.com/stevenwcarter)
+  for [PR #46](https://github.com/benchristian88/atlas-dns/pull/46).
 
 ## 1.1.1 - Unreleased
 
@@ -26,12 +31,6 @@ interfaces.
 
 ### Fixed
 
-- A node whose listener override binds to an unspecified address (`0.0.0.0` or
-  `::`) now validates, deploys and converges whatever concrete addresses it
-  reports, as long as the port matches. AdGuard Home enumerates interface
-  addresses for such a bind, and those change on every container start or WAN
-  renumbering, which previously failed validation with "DNS bind hosts or port
-  differ" and left `enforce` reconciliation unable to run.
 - Nodes with DNS-over-HTTPS, DNS-over-TLS, or DNS-over-QUIC no longer fail
   observation/import when `/control/status.dns_addresses` includes encrypted
   endpoint URIs. Only canonical bare IPs enter node-specific `bindHosts`;

@@ -144,6 +144,13 @@ with missing plain listener identity, an invalid port, or any malformed or
 unknown entry fails configuration observation. Protection validation still
 applies. Bind hosts and DNS port are verification-only during deployment.
 
+When a bind host is `0.0.0.0` or `::`, AdGuard Home can expand it to
+interface addresses from both IP families in this response. The status
+payload alone cannot distinguish an expanded wildcard from individually
+configured addresses. Atlas retains the reported addresses in the snapshot.
+The [desired wildcard policy](../architecture/configuration-model.md#wildcard-listener-overrides)
+applies only when comparing a revision or draft against a node observation.
+
 ## Statistics contract
 
 The adapter reads `GET /control/stats/config` and

@@ -86,6 +86,33 @@ comparison.
 
 The AdGuard adapter reads bind addresses and DNS port from `/control/status` (`dns_addresses` and `dns_port`). `/control/dns_info` supplies the shared DNS parameters and does not own listener identity. An observation with an absent, out-of-range, or malformed listener identity fails, and imports defensively reject older incomplete snapshots.
 
+### Wildcard listener overrides
+
+AdGuard Home enumerates interface addresses in status when it binds to
+`0.0.0.0` or `::`. A container restart, DHCP lease change, or IPv6
+renumbering can change that list without a listener configuration change.
+Operators can opt in by setting the node's desired `bindHosts` to include
+the wildcard configured on the node. See the
+[configuration draft API workflow](../api/controller-api.md#wildcard-listener-override).
+Existing revisions and imports of concrete addresses retain their explicit
+addresses.
+
+Validation, deployment preflight, read-back, and reconciliation require a
+valid observation with the same plain DNS port. An explicit-only override
+requires the same canonical IP set, including IPv6 zones. Either desired
+wildcard accepts a non-empty list of concrete IPv4 or IPv6 addresses, including
+both families, if every explicit address in the override is present. A
+reported literal wildcard can match only through exact address-set equality.
+The rule applies to listener comparison. Shared settings and other node
+overrides are still checked, and comparisons between revisions or between
+snapshots use the normal exact diff.
+
+Matching status evidence confirms compatibility with the desired listener
+policy. The status API can hide the configured bind addresses and cannot
+prove which addresses or address families the process actually binds.
+Operators verify those details on the node. Atlas writes neither bind
+addresses nor the DNS port.
+
 ## Revision lifecycle
 
 - Draft: mutable operator workspace.
