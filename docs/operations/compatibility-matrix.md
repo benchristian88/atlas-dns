@@ -12,8 +12,8 @@ a compatibility commitment. **Unsupported** must not be advertised as working.
 | AdGuard Home | Future major (2.x+) or malformed version | Unknown | Inventory and managed writes are blocked pending review; unknown is not reported as unsupported evidence. |
 | PostgreSQL | 17 | Tested and supported | Matching PostgreSQL 17 `pg_dump`/`pg_restore` required. |
 | PostgreSQL | Other majors | Unsupported | No schema or backup claim. |
-| Native | Debian 13 with systemd, amd64/arm64 | Supported release target; RC gate pending | Prebuilt release archive; no build toolchain. Do not mark 1.0 final until clean-host evidence is recorded. |
-| Container | Linux amd64/arm64 | Supported release target; publication pending | One public multi-platform GHCR image; anonymous pull and manifest are final external gates. |
+| Native | Debian 13 with systemd, amd64/arm64 | Supported release target; RC gate pending | Prebuilt release archive with no build toolchain. Record clean-host evidence for the candidate. |
+| Container | Linux amd64/arm64 | Supported release target; RC gate pending | One public multi-platform GHCR image. Verify anonymous pull and manifest for the candidate. |
 | Docker | Maintained Docker Engine with Compose v2 | Supported release target; RC gate pending | Production Compose pulls; no socket or privileged mode. |
 | Portainer | Stack using repository `compose.yaml` | Supported release target; RC gate pending | Same GHCR image/configuration; environment entered in Portainer. |
 | Browser | Current Chromium desktop/mobile | Tested and supported | Automated accessibility/DOM and packaged responsive baseline. |
@@ -24,6 +24,7 @@ a compatibility commitment. **Unsupported** must not be advertised as working.
 | Upgrade | 1.0.1 → 1.0.2 | Supported, forward migration | Back up first; startup applies `000015` for notification delivery diagnostics/history indexing. |
 | Upgrade | 1.0.2 → 1.1.0 | Supported, forward migration | Back up first; startup applies `000016` through `000019`, imports legacy runtime values once, retains immutable schema-1 records through a non-deployable read conversion, preserves webhook channels, adds stable Audit Log keyset paging, and adds optional per-user MFA state. |
 | Upgrade | 1.1.0 → 1.1.1 | Supported, schema-neutral | No new migrations or canonical schema changes; refresh/import encrypted-DNS nodes after updating. |
+| Upgrade | 1.1.1 → 1.1.2 | Schema-neutral candidate; packaged upgrade gate pending | PostgreSQL 17, migrations through `000019`, canonical schema v2. Create and preflight a backup before upgrading. |
 | Upgrade | Any pre-1.0 installation → 1.0 | Unsupported in place | Destroy/rebuild and fresh Atlas installation. |
 | Backup | Atlas backup format v1 within compatible 1.x schema | Supported | Newer application/schema inputs fail closed. |
 | Backup | Pre-1.0 `.aghhabackup`/`AGHHABACKUP` | Unsupported | Not interpreted as Atlas backup v1. |
@@ -52,16 +53,17 @@ encrypted endpoint URIs from `/control/status.dns_addresses`. See the
 [sanitised live validation evidence](release-1.1.1.md#live-encrypted-dns-validation).
 This real-world test used v0.107.79, not AdGuard Home v1.x.
 
-Atlas v1.1.2 supports the port-qualified plain listener addresses that AdGuard
+The 1.1.2 candidate supports port-qualified plain listener addresses that AdGuard
 Home reports in `/control/status` for non-standard DNS ports. IPv4 and bracketed
 IPv6 entries can include a port matching `dns_port`. Atlas stores the port
 separately from canonical bind addresses, including scoped IPv6, and accepts
 DoH/DoT/DoQ URIs as informational metadata. See the
 [listener identity contract](../api/node-api.md#listener-identity).
-Automated fixtures cover the non-standard port behavior. Live non-standard port
-validation remains pending.
+Automated fixtures cover non-standard ports. The maintainer confirmed direct
+UDP and TCP resolution and the observe/adopt/deploy workflow on port 5353.
+See the [Phase D2 live acceptance](release-1.1.2.md#phase-d2-live-acceptance).
 
-Atlas v1.1.2 also supports explicitly chosen wildcard listener overrides for
+The 1.1.2 candidate also supports explicitly chosen wildcard listener overrides for
 nodes whose interface addresses change. AdGuard Home's
 [`appendDNSAddrsWithIfaces` in v0.107.79](https://github.com/AdguardTeam/AdGuardHome/blob/v0.107.79/internal/home/control.go#L34-L63)
 enumerates interfaces without filtering by the wildcard's address family.
@@ -70,5 +72,6 @@ accepts IPv4 and IPv6 enumeration while keeping the plain DNS port and
 any explicitly required addresses strict. Status evidence cannot establish
 the actual configured bind. Use the
 [draft API](../api/controller-api.md#wildcard-listener-override) to opt in.
-Automated tests use local AdGuard Home API fixtures. Live wildcard validation
-remains pending.
+Automated tests exercise both wildcard forms using controlled responses. Live
+acceptance confirmed the `0.0.0.0` override on port 5353 while a node's observed
+interface addresses changed.

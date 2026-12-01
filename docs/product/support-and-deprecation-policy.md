@@ -19,6 +19,8 @@ backup archives/passphrases, private Query Log data, or raw node responses.
 - The latest stable 1.x release receives normal defect and documentation work.
 - A superseded 1.x release may receive upgrade guidance, but fixes normally
   require moving to the latest stable 1.x release.
+- The 1.1.2 candidate is for release qualification. Stable 1.x support follows
+  the published release. See the [release process](../development/release-process.md).
 - Only environments marked **Supported** or **Tested** in the
   [compatibility matrix](../operations/compatibility-matrix.md) are release
   commitments. Best-effort and unsupported environments carry no compatibility
@@ -44,8 +46,8 @@ backup archives/passphrases, private Query Log data, or raw node responses.
   practical; urgent security removals may use a shorter window.
 - Database internals, browser-local state, logs, and undocumented implementation
   details are not public APIs.
-- Pre-1.0 installations and backups are not a supported upgrade source. Rebuild
-  and install Atlas DNS Controller 1.0 fresh.
+- For a pre-1.0 deployment, start with a fresh installation of a supported
+  Atlas DNS Controller 1.x release.
 
 ## Unsupported cases
 

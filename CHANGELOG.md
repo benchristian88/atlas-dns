@@ -7,6 +7,9 @@ interfaces.
 
 ## 1.1.2 - Unreleased
 
+The first candidate is `v1.1.2-rc.1`. See the
+[1.1.2 release notes](docs/operations/release-1.1.2.md).
+
 ### Security
 
 - Updated Vite to 6.4.6, Vitest and its mocker to 4.1.12, and
@@ -23,15 +26,25 @@ interfaces.
 - AdGuard Home nodes using non-standard DNS ports can be observed, imported,
   and verified during deployment. Explicit listener ports must match `dns_port`,
   and node-specific `bindHosts` stores canonical IPs with IPv6 zones preserved.
-  Thanks to [stevenwcarter](https://github.com/stevenwcarter) for
+  Thanks to [Steven Carter (@stevenwcarter)](https://github.com/stevenwcarter) for
   [PR #45](https://github.com/benchristian88/atlas-dns/pull/45).
 - A node with an explicitly selected wildcard listener override (`0.0.0.0`
   or `::`) can validate, deploy, and reconcile as its interface addresses
   change. Atlas still verifies the plain DNS port and every explicit address
-  in the override. Thanks to [stevenwcarter](https://github.com/stevenwcarter)
+  in the override. Thanks to [Steven Carter (@stevenwcarter)](https://github.com/stevenwcarter)
   for [PR #46](https://github.com/benchristian88/atlas-dns/pull/46).
 
-## 1.1.1 - Unreleased
+### Release preparation
+
+- The migration chain remains at `000019`, canonical configuration remains
+  schema v2, and the existing `/api/v1` routes and payloads apply.
+- Development builds default to `1.1.2-dev`. Release assembly pins the
+  packaged Compose environment sample to the exact build version.
+- Recorded [Phase D2 live acceptance](docs/operations/release-1.1.2.md#phase-d2-live-acceptance)
+  for port 5353, IPv4 wildcard listener drift, and controller restart on an
+  existing PostgreSQL 17 database.
+
+## 1.1.1
 
 ### Maintenance
 

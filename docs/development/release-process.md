@@ -9,8 +9,9 @@ documentation, and release engineering enter the candidate.
 Release tags include the `v` prefix, while build versions and release output
 directories do not. The reusable forms are `vX.Y.Z-rc.N` / `X.Y.Z-rc.N` for a
 release candidate and `vX.Y.Z` / `X.Y.Z` for a final release. For the current
-release, development builds report `1.1.1-dev`, candidates use
-`v1.1.1-rc.N`, and the final release is `v1.1.1`.
+release, development builds report `1.1.2-dev`. The first candidate uses
+`v1.1.2-rc.1` for the tag and `1.1.2-rc.1` for artefacts. The final tag is
+`v1.1.2` after qualification.
 
 Go 1.27.4 is the minimum build version and the compiler/runtime pinned in CI,
 the release workflow, and the Docker builder. Native scripts use the same
@@ -52,7 +53,8 @@ ATLAS_DNS_VERSION=X.Y.Z-rc.1 scripts/release-artifacts.sh
 
 The script produces self-contained Linux amd64 and arm64 archives, production
 Compose and environment inputs, the native installer, BUSL-1.1 terms, and
-`checksums.txt`. Each native archive contains all four commands, the exact
+`checksums.txt`. The packaged environment sample pins the exact build version.
+Each native archive contains all four commands, the exact
 frontend assets, systemd unit, README, and license. If `syft` is available, an
 SPDX JSON SBOM is added. Existing output is never overwritten.
 
@@ -98,10 +100,46 @@ external gate; anonymous pull must be retested afterwards.
 
 ## v1.1.2 qualification
 
-Use the [Phase C remediation record](../security/1.1.2-remediation.md) when
-reviewing the candidate. Run the hosted gates against the reviewed commit
-and carry the non-default DNS port and wildcard listener regression checks
-into acceptance testing.
+The [candidate notes](../operations/release-1.1.2.md) record Phase D2 live
+acceptance. Use the [Phase C remediation record](../security/1.1.2-remediation.md)
+for advisory dispositions. Record results against the exact commit, build
+version, and platform under test.
+
+### Maintainer checklist
+
+- [ ] Review the local `release/1.1.2` tip and obtain green hosted CI on that
+  exact commit. Run the Release workflow with `version=1.1.2-rc.1` and
+  `publish=false` for a build rehearsal. Check both Linux archives, checksum
+  entries, and binary version, commit, build time, and Go 1.27.4 metadata.
+  Confirm the multi-platform image build and review base-image findings.
+- [ ] Tag the reviewed commit `v1.1.2-rc.1` and push that tag to trigger
+  Release. Verify the GitHub prerelease, notes, and downloads. Confirm the
+  exact GHCR prerelease tag pulls anonymously and its manifest contains
+  `linux/amd64` and `linux/arm64`. Review SBOM and provenance attestations
+  against the published image digest. Check the stable image tags still
+  resolve to their prior digests.
+- [ ] Install the published candidate in clean Docker Compose, Portainer,
+  and Debian 13/systemd environments. Set `ATLAS_DNS_VERSION=1.1.2-rc.1`
+  and select `v1.1.2-rc.1` in Portainer Git mode. Verify pull-only Compose,
+  installer download and checksum enforcement, service health, metadata,
+  persistence, restart, and redeploy. Use packaged artefacts on amd64 and
+  arm64 without installing build tools.
+- [ ] Exercise the supported upgrade baselines and the packaged `v1.1.1 →
+  v1.1.2-rc.1` upgrade with existing state. Back up and preflight before
+  updating, verify the `000019` ledger and schema v2, and restore a verified
+  backup offline into a new empty database. Complete the
+  [recovery checks](../operations/backup-and-restore.md#post-restore-verification).
+- [ ] Complete the remaining security, real AdGuard Home version and listener,
+  browser/PWA, worker, and performance checks from the candidate gate. Verify
+  non-standard port and wildcard behaviour on the installed candidate against
+  the recorded Phase D2 results.
+- [ ] After all required gates pass, promote the reviewed candidate commit
+  with the `v1.1.2` tag. Qualify a new candidate if release-blocking fixes
+  change the commit. Recheck stable assets, checksums, docs, anonymous GHCR
+  pulls, architecture manifest, attestations, stable tags, Compose, installer,
+  and update awareness after publication. Confirm security fixes are on the
+  repository default branch and verify Dependabot alerts #1–#6 close after
+  GitHub rescans. Investigate any alert that remains open.
 
 ## v1.1.1 qualification
 

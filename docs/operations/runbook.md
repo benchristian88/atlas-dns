@@ -170,6 +170,11 @@ the AdGuard Home administration API. If API health is good but DNS is not,
 check listener bindings, port, firewall, probe name/address, and controller
 network reachability. Nodes continue serving DNS if Atlas is unavailable.
 
+After changing a node's plain DNS port, refresh its observation and review the
+draft's node override. Set the DNS probe target port independently and verify
+both transports. The desired listener port is used for configuration
+verification. See the [1.1.2 listener notes](release-1.1.2.md#non-standard-dns-ports).
+
 Before enabling DHCP, run the active-server check and review every reported
 IPv4/IPv6 protocol result. Only one designated node may own enabled DHCP in a
 cluster. Planned handoff requires disable, verify, then enable; partial or

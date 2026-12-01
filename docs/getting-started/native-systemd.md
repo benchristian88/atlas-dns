@@ -17,10 +17,15 @@ Go, Node.js, npm, Make, Git, and a repository checkout are not required.
 
 ## Download and verify the installer
 
+The example uses published stable `1.1.1`. To qualify a published prerelease,
+set `version` to its exact version without the leading `v`.
+
 ```bash
+version=1.1.1
+release_base="https://github.com/benchristian88/atlas-dns/releases/download/v${version}"
 mkdir atlas-dns-install && cd atlas-dns-install
-curl -fsSLO https://github.com/benchristian88/atlas-dns/releases/download/v1.1.1/install-systemd.sh
-curl -fsSLO https://github.com/benchristian88/atlas-dns/releases/download/v1.1.1/checksums.txt
+curl -fsSLO "${release_base}/install-systemd.sh"
+curl -fsSLO "${release_base}/checksums.txt"
 grep ' install-systemd.sh$' checksums.txt | sha256sum --check
 chmod 0755 install-systemd.sh
 ```
@@ -28,7 +33,7 @@ chmod 0755 install-systemd.sh
 Review the verified script, then run it with an exact version:
 
 ```bash
-sudo ATLAS_DNS_VERSION=1.1.1 \
+sudo ATLAS_DNS_VERSION="${version}" \
   PUBLIC_BASE_URL=https://controller.example.test \
   ./install-systemd.sh
 ```
@@ -64,6 +69,7 @@ Operational Status. Atlas DNS Controller does not listen on DNS ports.
 
 - `/usr/local/bin/atlas-dns` — API, frontend, and workers.
 - `/usr/local/bin/atlas-dns-backup` — backup/preflight/offline restore CLI.
+- `/usr/local/bin/atlas-dns-admin` — host-side administrator recovery CLI.
 - `/usr/local/bin/atlas-dns-migrate` — explicit migration utility.
 - `/usr/local/share/atlas-dns/web` — version-matched frontend.
 - `/usr/local/share/atlas-dns/LICENSE` — BUSL-1.1 terms.
@@ -99,7 +105,7 @@ Stop and disable the service before removing the installed runtime:
 ```bash
 sudo systemctl disable --now atlas-dns.service
 sudo rm -f /etc/systemd/system/atlas-dns.service
-sudo rm -f /usr/local/bin/atlas-dns /usr/local/bin/atlas-dns-backup /usr/local/bin/atlas-dns-migrate
+sudo rm -f /usr/local/bin/atlas-dns /usr/local/bin/atlas-dns-backup /usr/local/bin/atlas-dns-admin /usr/local/bin/atlas-dns-migrate
 sudo systemctl daemon-reload
 ```
 
@@ -108,5 +114,5 @@ These commands intentionally retain `/etc/atlas-dns/atlas-dns.env`,
 service account. Keep them and a verified backup until rebuild/recovery is
 confirmed; remove retained data only under a separate explicit destruction
 decision. Reinstall by downloading and verifying the chosen release's installer
-again. The supported transition from any pre-1.0 installation is a fresh Atlas
-DNS Controller 1.0 install, not an in-place service/path migration.
+again. For a pre-1.0 deployment, start with a fresh installation of a
+supported Atlas DNS Controller 1.x release.

@@ -11,13 +11,18 @@ Docker Compose CLI. There is no Portainer-specific image and no source build.
    `compose.yaml`.
 4. Add every value from `atlas-dns.env.example` in Portainer's environment
    editor. Generate unique `POSTGRES_PASSWORD`, `SESSION_SECRET`, and
-   `CREDENTIAL_ENCRYPTION_KEY` values and set `ATLAS_DNS_VERSION=1.1.1`.
+   `CREDENTIAL_ENCRYPTION_KEY` values and set `ATLAS_DNS_VERSION` to the
+   selected tag without the leading `v`.
 5. Deploy the stack and wait for both PostgreSQL and Atlas DNS Controller to be
    healthy.
 
 Portainer Git mode does not automatically consume an uncommitted local `.env`;
 enter required variables in the stack environment. Do not put secrets in the
 repository or Compose file.
+
+For qualification of a published prerelease, use the same exact prerelease for
+the Git reference and image version. For `v1.1.2-rc.1`, set
+`ATLAS_DNS_VERSION=1.1.2-rc.1`.
 
 ## Web Editor or upload workflow
 
