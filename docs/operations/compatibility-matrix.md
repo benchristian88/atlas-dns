@@ -24,7 +24,7 @@ a compatibility commitment. **Unsupported** must not be advertised as working.
 | Upgrade | 1.0.1 → 1.0.2 | Supported, forward migration | Back up first; startup applies `000015` for notification delivery diagnostics/history indexing. |
 | Upgrade | 1.0.2 → 1.1.0 | Supported, forward migration | Back up first; startup applies `000016` through `000019`, imports legacy runtime values once, retains immutable schema-1 records through a non-deployable read conversion, preserves webhook channels, adds stable Audit Log keyset paging, and adds optional per-user MFA state. |
 | Upgrade | 1.1.0 → 1.1.1 | Supported, schema-neutral | No new migrations or canonical schema changes; refresh/import encrypted-DNS nodes after updating. |
-| Upgrade | 1.1.1 → 1.1.2 | Schema-neutral candidate; packaged upgrade gate pending | PostgreSQL 17, migrations through `000019`, canonical schema v2. Create and preflight a backup before upgrading. |
+| Upgrade | 1.1.1 → 1.1.2 | Schema-neutral, qualification pending | PostgreSQL 17, migrations through `000019`, canonical schema v2. Create and preflight a backup before upgrading. |
 | Upgrade | Any pre-1.0 installation → 1.0 | Unsupported in place | Destroy/rebuild and fresh Atlas installation. |
 | Backup | Atlas backup format v1 within compatible 1.x schema | Supported | Newer application/schema inputs fail closed. |
 | Backup | Pre-1.0 `.aghhabackup`/`AGHHABACKUP` | Unsupported | Not interpreted as Atlas backup v1. |
@@ -53,17 +53,17 @@ encrypted endpoint URIs from `/control/status.dns_addresses`. See the
 [sanitised live validation evidence](release-1.1.1.md#live-encrypted-dns-validation).
 This real-world test used v0.107.79, not AdGuard Home v1.x.
 
-The 1.1.2 candidate supports port-qualified plain listener addresses that AdGuard
-Home reports in `/control/status` for non-standard DNS ports. IPv4 and bracketed
-IPv6 entries can include a port matching `dns_port`. Atlas stores the port
+The upcoming 1.1.2 patch supports port-qualified plain listener addresses that
+AdGuard Home reports in `/control/status` for non-standard DNS ports. IPv4 and
+bracketed IPv6 entries can include a port matching `dns_port`. Atlas stores the port
 separately from canonical bind addresses, including scoped IPv6, and accepts
 DoH/DoT/DoQ URIs as informational metadata. See the
 [listener identity contract](../api/node-api.md#listener-identity).
 Automated fixtures cover non-standard ports. The maintainer confirmed direct
 UDP and TCP resolution and the observe/adopt/deploy workflow on port 5353.
-See the [Phase D2 live acceptance](release-1.1.2.md#phase-d2-live-acceptance).
+See the [Phase D2 live acceptance](../engineering/release-1.1.2-qualification.md#phase-d2-live-acceptance).
 
-The 1.1.2 candidate also supports explicitly chosen wildcard listener overrides for
+1.1.2 also supports explicitly chosen wildcard listener overrides for
 nodes whose interface addresses change. AdGuard Home's
 [`appendDNSAddrsWithIfaces` in v0.107.79](https://github.com/AdguardTeam/AdGuardHome/blob/v0.107.79/internal/home/control.go#L34-L63)
 enumerates interfaces without filtering by the wildcard's address family.

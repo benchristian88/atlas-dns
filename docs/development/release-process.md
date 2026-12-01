@@ -100,18 +100,21 @@ external gate; anonymous pull must be retested afterwards.
 
 ## v1.1.2 qualification
 
-The [candidate notes](../operations/release-1.1.2.md) record Phase D2 live
-acceptance. Use the [Phase C remediation record](../security/1.1.2-remediation.md)
-for advisory dispositions. Record results against the exact commit, build
-version, and platform under test.
+Use the [1.1.2 release notes](../operations/release-1.1.2.md) for product
+changes, the [remediation record](../security/1.1.2-remediation.md) for advisory
+dispositions, and the
+[qualification record](../engineering/release-1.1.2-qualification.md) for
+Phase D2 live acceptance and Phase E1 results. Record further results against
+the exact commit, build version, and platform under test.
 
 ### Maintainer checklist
 
 - [ ] Review the local `release/1.1.2` tip and obtain green hosted CI on that
   exact commit. Run the Release workflow with `version=1.1.2-rc.1` and
   `publish=false` for a build rehearsal. Check both Linux archives, checksum
-  entries, and binary version, commit, build time, and Go 1.27.4 metadata.
-  Confirm the multi-platform image build and review base-image findings.
+  entries, and Go 1.27.4 build metadata for all four commands in each archive.
+  Verify the controller version, commit and build time. Confirm the
+  multi-platform image build and review base-image findings.
 - [ ] Tag the reviewed commit `v1.1.2-rc.1` and push that tag to trigger
   Release. Verify the GitHub prerelease, notes, and downloads. Confirm the
   exact GHCR prerelease tag pulls anonymously and its manifest contains

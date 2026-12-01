@@ -68,7 +68,7 @@ make compose-config
 Developers can build the local image with the explicit development override:
 
 ```bash
-make compose-build
+ATLAS_DNS_VERSION=1.1.2-dev make compose-build
 ```
 
 The native release installer can be syntax-checked without installing:

@@ -1,8 +1,7 @@
 # Atlas DNS Controller 1.1.2
 
-1.1.2 is in release-candidate preparation. The first candidate is
-`v1.1.2-rc.1`. The published stable release remains
-[v1.1.1](https://github.com/benchristian88/atlas-dns/releases/tag/v1.1.1).
+1.1.2 is unreleased. The upgrade baseline is `v1.1.1`.
+[Published v1.1.1 release](https://github.com/benchristian88/atlas-dns/releases/tag/v1.1.1)
 
 ## Non-standard DNS ports
 
@@ -21,8 +20,8 @@ node's DNS health probe target port separately if it should check the new
 listener. Check both UDP and TCP probe results. See the
 [node health runbook](runbook.md#dns-health-dhcp-and-guided-upgrades).
 
-Thanks to Steven Carter ([@stevenwcarter](https://github.com/stevenwcarter))
-for [PR #45](https://github.com/benchristian88/atlas-dns/pull/45).
+Thanks to Steven Carter (`@stevenwcarter`) for this fix.
+[PR #45](https://github.com/benchristian88/atlas-dns/pull/45)
 
 ## Wildcard listener overrides
 
@@ -43,8 +42,8 @@ the reported addresses. Reapply a deliberate wildcard before publishing the
 draft again. See the
 [configuration comparison rules](../architecture/configuration-model.md#wildcard-listener-overrides).
 
-Thanks to Steven Carter ([@stevenwcarter](https://github.com/stevenwcarter))
-for [PR #46](https://github.com/benchristian88/atlas-dns/pull/46).
+Thanks to Steven Carter (`@stevenwcarter`) for this fix.
+[PR #46](https://github.com/benchristian88/atlas-dns/pull/46)
 
 ## Security
 
@@ -78,53 +77,9 @@ and workers. For recovery, stop the controller and restore into a new empty
 database using the matching artefact. See the
 [upgrade policy](upgrade-policy.md) and [backup and restore guide](backup-and-restore.md).
 
-## Phase D2 live acceptance
+## Validation
 
-The maintainer used an Atlas DNS `1.1.2-dev` build on a Proxmox Debian LXC
-with Docker Compose, an existing PostgreSQL 17 database, and two AdGuard
-Home nodes. The observations below are from that installation.
-
-### PR #45
-
-1. Changed a node's plain DNS port from 53 to 5353. Confirmed actual UDP and
-   TCP listener sockets on 5353 and direct DNS resolution over both transports.
-2. Confirmed Atlas reported drift from port 53 to 5353 with no spurious
-   bind-address differences. Adopted the observation into the draft and
-   confirmed the nodes retained independent listener ports.
-3. Validated, published, and deployed the revised configuration. Confirmed
-   the original drift incident resolved. Set that node's independent DNS
-   health probe port to 5353 and confirmed healthy UDP and TCP probes.
-
-### PR #46
-
-1. Confirmed AdGuard Home used `bind_hosts: 0.0.0.0`. Through the authenticated
-   Atlas API, replaced five concrete IPv4/IPv6 addresses in the desired node
-   override with `0.0.0.0`, keeping port 5353. Draft validation succeeded.
-2. Confirmed revision comparison showed the exact change from the five
-   addresses to the wildcard. Published and successfully deployed revision
-   #7.
-3. Temporarily added a reserved test IPv4 address to loopback while AdGuard
-   Home kept running. DNS resolved through that address. Atlas observed six
-   addresses, the cluster stayed converged, and zero drift incidents were
-   open. Removing the test address returned the observation to five
-   addresses. This confirmed wildcard-aware operational comparison alongside
-   exact draft and revision comparison.
-4. Reapplied the wildcard draft override after importing an observation,
-   returning the draft to alignment with the active revision.
-
-### Controller lifecycle
-
-The controller started on the existing database and both `/health` and
-`/ready` returned successful responses. The maintainer stopped and restarted
-the controller and confirmed it returned to a healthy operational state.
-
-## Automated regression coverage
-
-Adapter tests exercise port-qualified IPv4 and IPv6 entries, scoped IPv6,
-and invalid or mismatched listener identity. Configuration and control-plane
-tests exercise explicit and wildcard comparison, strict port and address
-checks, and exact revision comparison. The PostgreSQL operator workflow test
-exercises authenticated draft editing, validation, publication, deployment,
-and reconciliation against a controlled AdGuard Home API fixture. Packaged
-release and platform qualification follow the
-[release process](../development/release-process.md#v112-qualification).
+The maintainer verified the non-standard port, IPv4 wildcard, and controller
+restart workflows on a development build. Automated tests cover the listener
+contract and deployment and drift workflows.
+[Live acceptance and regression evidence](../engineering/release-1.1.2-qualification.md#phase-d2-live-acceptance)

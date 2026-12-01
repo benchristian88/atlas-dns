@@ -20,10 +20,6 @@ Portainer Git mode does not automatically consume an uncommitted local `.env`;
 enter required variables in the stack environment. Do not put secrets in the
 repository or Compose file.
 
-For qualification of a published prerelease, use the same exact prerelease for
-the Git reference and image version. For `v1.1.2-rc.1`, set
-`ATLAS_DNS_VERSION=1.1.2-rc.1`.
-
 ## Web Editor or upload workflow
 
 Download the release's `compose.yaml`, paste or upload it into a new stack, add

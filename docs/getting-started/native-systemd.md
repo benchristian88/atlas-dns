@@ -59,11 +59,11 @@ systemctl --no-pager --full status atlas-dns
 journalctl -u atlas-dns --since '10 minutes ago'
 curl --fail http://127.0.0.1:8080/health
 curl --fail http://127.0.0.1:8080/ready
-/usr/local/bin/atlas-dns --version
 ```
 
-Open `PUBLIC_BASE_URL`, create the initial administrator, add a node, and check
-Operational Status. Atlas DNS Controller does not listen on DNS ports.
+Open `PUBLIC_BASE_URL` and create the initial administrator. Check the version,
+commit, build time, and database schema in **System → About**. Add a node and
+check Operational Status. Atlas DNS Controller does not listen on DNS ports.
 
 ## Installed files
 

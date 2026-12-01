@@ -19,8 +19,6 @@ backup archives/passphrases, private Query Log data, or raw node responses.
 - The latest stable 1.x release receives normal defect and documentation work.
 - A superseded 1.x release may receive upgrade guidance, but fixes normally
   require moving to the latest stable 1.x release.
-- The 1.1.2 candidate is for release qualification. Stable 1.x support follows
-  the published release. See the [release process](../development/release-process.md).
 - Only environments marked **Supported** or **Tested** in the
   [compatibility matrix](../operations/compatibility-matrix.md) are release
   commitments. Best-effort and unsupported environments carry no compatibility

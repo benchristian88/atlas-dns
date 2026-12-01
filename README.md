@@ -166,7 +166,7 @@ Release 1.0.0 is the stable database baseline for supported 1.x upgrades. The
 1.1 appends onboarding plus runtime settings, notification policy, and history
 retention state. See the [1.1 upgrade notes](docs/operations/release-1.1.0.md),
 [1.1.1 compatibility fixes](docs/operations/release-1.1.1.md), and
-[1.1.2 candidate notes](docs/operations/release-1.1.2.md).
+[1.1.2 release notes](docs/operations/release-1.1.2.md).
 Database migrations are ordered, checksum-verified, append-only, and
 forward-only unless a release explicitly documents otherwise.
 
