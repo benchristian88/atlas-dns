@@ -55,10 +55,24 @@ Thanks to Steven Carter (`@stevenwcarter`) for this fix.
 - The minimum and pinned Go toolchain is Go 1.27.4. `golang.org/x/text` is
   now 0.44.0 and `golang.org/x/crypto` is 0.59.0, with accompanying `x/sync`
   and `x/sys` updates.
+- The Atlas frontend builder, Go builder, and runtime use Debian 13 Trixie
+  with refreshed Debian packages. The runtime retains PostgreSQL 17 backup
+  clients and includes the fixes for CVE-2025-6020 (PAM), CVE-2026-124851
+  (zstd), and CVE-2026-85091 (zlib).
 - CI and release builds audit the full npm tree and the production tree,
   verify Go modules, and run verbose govulncheck 1.10.0. Advisory-by-advisory
   dispositions and qualification history are in the
   [1.1.2 security remediation record](../security/1.1.2-remediation.md).
+
+## Backup recovery and release publishing
+
+After a Standard or Full restore, the first enabled controller update check
+recreates the transient release cache. The restored system setting still
+controls whether Atlas makes GitHub requests.
+
+A manual Release run binds the tag to the same commit as its native archives
+and image. A tag that points to a different commit blocks publication. See the
+[release workflow](../development/release-process.md#github-actions).
 
 ## Upgrade from v1.1.1
 
@@ -68,6 +82,11 @@ ends at `000019`, and canonical configuration remains at schema v2. Existing
 observation and verification of existing fields. AdGuard Home compatibility
 continues to use the legacy `/control` adapter. See the
 [compatibility matrix](compatibility-matrix.md).
+
+Compose and Portainer use the official `postgres:17-bookworm` database image.
+Keep the existing Compose project and `postgres-data` volume. Keep the database
+port private and restrict database access to trusted clients. Follow the
+[Bookworm advisory disposition and operator guidance](../security/1.1.2-remediation.md#maintainer-risk-acceptance-for-bookworm).
 
 Create and preflight a backup and preserve the environment and volumes before
 updating. After installing the exact published artefact, confirm `/health`,

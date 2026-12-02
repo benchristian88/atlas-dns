@@ -3,7 +3,6 @@ package updates
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -57,30 +56,32 @@ type Service struct {
 	installationType string
 }
 
-func NewService(repository Repository, installationType string) *Service {
-	return &Service{repository: repository, client: &http.Client{Timeout: 10 * time.Second}, now: time.Now, cacheTTL: 6 * time.Hour, installationType: installationType}
+func NewService(repository Repository, installationType string, transport http.RoundTripper) *Service {
+	return &Service{repository: repository, client: &http.Client{Timeout: 10 * time.Second, Transport: transport}, now: time.Now, cacheTTL: 6 * time.Hour, installationType: installationType}
 }
 
 func (s *Service) Status(ctx context.Context, force bool) (Status, error) {
 	cache, err := s.repository.ControllerReleaseCache(ctx)
-	enabled, settingErr := s.repository.UpdateChecksEnabled(ctx)
-	if settingErr == nil && !enabled {
+	if err != nil {
+		return Status{}, err
+	}
+	enabled, err := s.repository.UpdateChecksEnabled(ctx)
+	if err != nil {
+		return Status{}, err
+	}
+	if !enabled {
 		status := s.build(cache)
 		status.State = "unknown"
 		status.ErrorCode = "CONTROLLER_UPDATE_CHECKS_DISABLED"
 		return status, nil
 	}
-	if force || err != nil || cache.ExpiresAt.IsZero() || !s.now().UTC().Before(cache.ExpiresAt) {
-		if refreshErr := s.refresh(ctx, cache); refreshErr != nil {
-			cache, err = s.repository.ControllerReleaseCache(ctx)
-			if err != nil {
-				return s.build(Cache{ErrorCode: "CONTROLLER_UPDATE_CHECK_UNAVAILABLE"}), nil
-			}
-		} else {
-			cache, err = s.repository.ControllerReleaseCache(ctx)
-			if err != nil {
-				return Status{}, err
-			}
+	if force || cache.ExpiresAt.IsZero() || !s.now().UTC().Before(cache.ExpiresAt) {
+		if err := s.refresh(ctx, cache); err != nil {
+			return Status{}, err
+		}
+		cache, err = s.repository.ControllerReleaseCache(ctx)
+		if err != nil {
+			return Status{}, err
 		}
 	}
 	return s.build(cache), nil
@@ -129,10 +130,7 @@ func (s *Service) refresh(ctx context.Context, previous Cache) error {
 func (s *Service) failure(ctx context.Context, previous Cache, code string) error {
 	now := s.now().UTC()
 	previous.CheckedAt, previous.ExpiresAt, previous.ErrorCode = now, now.Add(15*time.Minute), code
-	if err := s.repository.SaveControllerReleaseCache(ctx, previous); err != nil {
-		return err
-	}
-	return errors.New("controller update check failed")
+	return s.repository.SaveControllerReleaseCache(ctx, previous)
 }
 
 func (s *Service) build(cache Cache) Status {

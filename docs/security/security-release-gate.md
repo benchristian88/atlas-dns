@@ -1,8 +1,38 @@
 # Security Release Gate
 
-Run this gate for every Atlas DNS Controller release. A release fails when an
-automated gate fails, required evidence is missing, or a confirmed Critical/High
-finding or defined release-blocking security property remains unresolved.
+Run this gate for every Atlas DNS Controller release. Block publication when an
+automated gate fails, required evidence is missing, or a release-blocking
+security property remains unresolved. Confirmed, materially exploitable
+Critical or High vulnerabilities affecting supported Atlas deployments block
+publication regardless of where the vulnerability originates.
+
+## Finding dispositions
+
+Assess material exploitability using the affected component, how Atlas and its
+services use it, the access an attacker needs, and the resulting impact. Apply
+the documented deployment assumptions. Exposure on a trusted local network
+still includes compromised clients and local access.
+
+1. **Atlas application code and direct dependencies.** Remediate actionable
+   findings in source or through the normal dependency build. Verify the fix in
+   the candidate and retain the application and dependency audit results.
+2. **Atlas-maintained runtime image.** Review the installed package and binary
+   versions and the production paths that use them. Apply available fixes for
+   actionable findings and verify the resulting controller image.
+3. **Official upstream infrastructure images.** Record the upstream image
+   digest, affected package, supported deployment exposure, and vendor patch
+   status. Scanner severity or a vendor fix awaiting an official image rebuild
+   is insufficient on its own to block publication. Track the official refresh
+   and evaluate material impact on Atlas deployments.
+4. **Confirmed non-applicability and scanner false positives.** Record the
+   evidence for each affected image, architecture and package. Use source scope,
+   inventory, linkage, or the verified execution path to support the decision.
+   Retain the unfiltered scanner output.
+5. **Residual upstream risk.** Obtain explicit maintainer acceptance for the
+   assessed findings and deployment context. Record the advisory IDs, package
+   versions and image digests, assumptions, remaining exposure, patch status,
+   and operator actions. Reopen the disposition when a finding, image digest,
+   deployment assumption, or reachability assessment changes.
 
 ## Automated release gates
 
@@ -81,8 +111,11 @@ changes, advisory dispositions, and local validation for Phase C.
   advisory ID, affected version, reachability, and disposition for each
   finding, including the package and module results from verbose
   `govulncheck` and any lower-severity npm findings.
-- [ ] Build and scan the production multi-platform image in the hosted release
-  environment, review its SBOM/provenance, and inspect base-image findings.
+- [ ] Build and scan the production controller image in the hosted release
+  environment. Review its SBOM and provenance and record the controller index
+  and platform digests. Scan and record the official PostgreSQL image digest
+  used for Compose qualification. Apply the finding dispositions to both
+  images and check whether existing acceptance covers the exact upstream digest.
 - [ ] Run integration tests against disposable PostgreSQL and fake/controlled
   AdGuard Home versions in the documented compatibility range. Never use live
   DNS infrastructure for adversarial tests.
