@@ -91,7 +91,7 @@ Successful setup, non-MFA login, or completed MFA challenge creates:
 - `atlas_dns_session`: opaque, HTTP-only, SameSite=Strict session cookie;
 - `atlas_dns_csrf`: opaque, SameSite=Strict CSRF cookie readable by the UI.
 
-Cookies are marked Secure when `PUBLIC_BASE_URL` uses HTTPS. Authenticated `POST`, `PATCH`, and `DELETE` requests must copy the CSRF cookie into `X-CSRF-Token`. Only HMAC-SHA-256 hashes of both tokens are stored.
+Cookies are marked Secure when `PUBLIC_BASE_URL` uses HTTPS. Authenticated `POST`, `PUT`, `PATCH`, and `DELETE` requests must copy the CSRF cookie into `X-CSRF-Token`. Only HMAC-SHA-256 hashes of both tokens are stored.
 
 For an MFA-enabled account, valid password login returns HTTP 202 with
 `mfaRequired`, an opaque five-minute `mfaChallenge`, and
@@ -309,6 +309,37 @@ Selected IDs remain the canonical `shared.services.blockedServiceIds` set. Save 
 `POST /api/v1/nodes/{nodeId}/filter-refresh` accepts `{ "whitelist": false }` (or true), requires an enabled node outside maintenance, and returns the node/list type with `status: "succeeded"`. The controller records `filters.refresh_requested` before the node call and exactly one `filters.refresh_succeeded` or `filters.refresh_failed` terminal event. Fleet fan-out is performed by the UI so partial node outcomes remain explicit.
 
 AdGuard Home's filter-refresh contract selects only blocklists versus allowlists; it does not accept URLs or filter IDs. The controller therefore does not expose a selected-row refresh operation. Both filter-list pages identify that capability boundary instead of presenting a fleet-wide refresh as a targeted action.
+
+### Wildcard listener override
+
+Use an authenticated Atlas session and send `X-CSRF-Token` with each write.
+Confirm the intended wildcard and plain DNS port on the existing AdGuard Home
+node. Atlas treats both settings as verification-only.
+
+1. Refresh observations as needed with `POST /api/v1/nodes/{nodeId}/observations`.
+   Read `GET /api/v1/clusters/{clusterId}/configuration-inventory` and take
+   `draft.version` and the full schema-v2 `draft.document`. If the node has no
+   override yet, explicitly import its current successful observation using the
+   import endpoint, then read the inventory again.
+2. In that document, edit only `nodeOverrides[<node UUID>].bindHosts`. Include
+   `"0.0.0.0"` or `"::"` and retain each explicit address the override should
+   continue to require. Preserve the node's `dnsPort`, DHCP settings, other
+   nodes' overrides, and the shared policy. Send the full document and
+   `expectedVersion` to `PUT /api/v1/clusters/{clusterId}/configuration-draft`.
+   Use the returned `draft.version` for publication. On a version conflict,
+   read the current draft and reapply the edit to it.
+3. Call `POST /api/v1/clusters/{clusterId}/configuration-draft/validate`.
+   Continue when `valid` is true. Call
+   `POST /api/v1/clusters/{clusterId}/configuration-revisions` with
+   `expectedVersion` and a non-empty `summary` to publish the immutable revision.
+4. Review the new revision's deployment preview and deploy it through the
+   revision routes below. The new revision becomes active after successful
+   deployment verification. Recheck wildcard intent after re-importing or
+   adopting a node observation, which replaces that node's draft override.
+
+Atlas currently exposes listener override edits through the draft API. The
+web UI can import observed settings, validate, publish, and deploy.
+See the [comparison rules](../architecture/configuration-model.md#wildcard-listener-overrides).
 
 ## Revision, deployment, and drift routes
 

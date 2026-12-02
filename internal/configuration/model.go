@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net"
 	"net/netip"
 	"net/url"
@@ -402,13 +403,28 @@ func MarshalDesired(document DesiredDocument) ([]byte, string, error) {
 }
 
 func Diff(left, right Document) []Difference {
+	return diff(left, right, false)
+}
+
+// DiffObserved compares desired intent with a node's observation. AdGuard Home
+// can report interface addresses from both families for either wildcard bind.
+// Explicit hosts and the plain DNS port still have to match.
+func DiffObserved(desired, observed Document) []Difference {
+	return diff(desired, observed, true)
+}
+
+func diff(left, right Document, observing bool) []Difference {
+	bindHostsMatch := observing && observedBindHostsMatch(left.NodeSpecific.BindHosts, right.NodeSpecific.BindHosts)
 	left, right = Canonicalise(left), Canonicalise(right)
 	diffs := make([]Difference, 0)
+	addDifference := func(section, field string, scope Ownership, a, b any) {
+		diffs = append(diffs, Difference{Section: section, Field: field, Scope: scope, Left: a, Right: b, Summary: field + " differs"})
+	}
 	add := func(section, field string, scope Ownership, a, b any) {
 		ab, _ := json.Marshal(a)
 		bb, _ := json.Marshal(b)
 		if string(ab) != string(bb) {
-			diffs = append(diffs, Difference{Section: section, Field: field, Scope: scope, Left: a, Right: b, Summary: field + " differs"})
+			addDifference(section, field, scope, a, b)
 		}
 	}
 	add("DNS", "Upstream DNS", SharedManaged, left.Shared.DNS.UpstreamDNS, right.Shared.DNS.UpstreamDNS)
@@ -449,13 +465,62 @@ func Diff(left, right Document) []Difference {
 		add("Statistics", "Policy", SharedManaged, left.Shared.Statistics, right.Shared.Statistics)
 	}
 	add("Filtering", "Custom rules", SharedManaged, left.Shared.Filtering.UserRules, right.Shared.Filtering.UserRules)
-	add("DNS", "Bind hosts", NodeManaged, left.NodeSpecific.BindHosts, right.NodeSpecific.BindHosts)
-	add("DNS", "DNS port", NodeManaged, left.NodeSpecific.DNSPort, right.NodeSpecific.DNSPort)
+	if !observing {
+		add("DNS", "Bind hosts", NodeManaged, left.NodeSpecific.BindHosts, right.NodeSpecific.BindHosts)
+	} else if !bindHostsMatch {
+		addDifference("DNS", "Bind hosts", NodeManaged, left.NodeSpecific.BindHosts, right.NodeSpecific.BindHosts)
+	}
+	if left.NodeSpecific.DNSPort != right.NodeSpecific.DNSPort || observing && !validDNSPort(right.NodeSpecific.DNSPort) {
+		addDifference("DNS", "DNS port", NodeManaged, left.NodeSpecific.DNSPort, right.NodeSpecific.DNSPort)
+	}
 	if left.SchemaVersion >= SchemaVersion || right.SchemaVersion >= SchemaVersion {
 		add("DHCP", "Configuration and static leases", NodeManaged, left.NodeSpecific.DHCP, right.NodeSpecific.DHCP)
 	}
 	add("Compatibility", "Unsupported areas", UnsupportedField, left.Unsupported, right.Unsupported)
 	return diffs
+}
+
+func observedBindHostsMatch(desired, observed []string) bool {
+	required, reported := bindHostSet(desired), bindHostSet(observed)
+	if len(required) == 0 || len(reported) == 0 {
+		return false
+	}
+	if maps.Equal(required, reported) {
+		return true
+	}
+	wildcard := false
+	for address := range required {
+		if address.IsUnspecified() {
+			wildcard = true
+			continue
+		}
+		if _, ok := reported[address]; !ok {
+			return false
+		}
+	}
+	if !wildcard {
+		return false
+	}
+	// Only concrete addresses qualify as interface enumeration. Literal
+	// wildcards reported by status can match through exact equality above.
+	for address := range reported {
+		if address.IsUnspecified() {
+			return false
+		}
+	}
+	return true
+}
+
+func bindHostSet(hosts []string) map[netip.Addr]struct{} {
+	addresses := make(map[netip.Addr]struct{}, len(hosts))
+	for _, host := range hosts {
+		address, err := netip.ParseAddr(strings.TrimSpace(host))
+		if err != nil {
+			return nil
+		}
+		addresses[address] = struct{}{}
+	}
+	return addresses
 }
 
 func DiffDesired(left, right DesiredDocument) []Difference {
@@ -759,7 +824,7 @@ func validAddress(value string) bool {
 // These values are observed and verified by the controller, not written.
 func ValidateNodeSpecific(fieldPrefix string, listener NodeSpecific) []ValidationIssue {
 	issues := make([]ValidationIssue, 0)
-	if listener.DNSPort < 1 || listener.DNSPort > 65535 {
+	if !validDNSPort(listener.DNSPort) {
 		issues = append(issues, ValidationIssue{Field: fieldPrefix + ".dnsPort", Message: "must be between 1 and 65535"})
 	}
 	if len(listener.BindHosts) == 0 {
@@ -771,6 +836,10 @@ func ValidateNodeSpecific(fieldPrefix string, listener NodeSpecific) []Validatio
 		}
 	}
 	return issues
+}
+
+func validDNSPort(port int) bool {
+	return port >= 1 && port <= 65535
 }
 
 func cleanOrdered(values []string) []string {

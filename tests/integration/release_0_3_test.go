@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -22,6 +23,7 @@ import (
 
 type adGuardState struct {
 	mu              sync.Mutex
+	statusJSON      string
 	upstreamDNS     []string
 	userRules       []string
 	blockedServices []string
@@ -41,7 +43,7 @@ func (s *adGuardState) handler(response http.ResponseWriter, request *http.Reque
 	response.Header().Set("Content-Type", "application/json")
 	switch request.URL.Path {
 	case "/control/status":
-		_, _ = io.WriteString(response, validAdGuardStatusResponse("v0.107.78"))
+		_, _ = io.WriteString(response, s.statusJSON)
 	case "/control/dns_info":
 		_ = json.NewEncoder(response).Encode(map[string]any{"upstream_dns": s.upstreamDNS, "bootstrap_dns": []string{}, "fallback_dns": []string{}, "local_ptr_upstreams": []string{}, "protection_enabled": true, "protection_disabled_until": nil, "cache_enabled": true, "cache_size": 4_194_304, "upstream_timeout": 10})
 	case "/control/filtering/status":
@@ -226,8 +228,30 @@ func TestRelease03AuthoritativeConfigurationWorkflow(t *testing.T) {
 		t.Fatal(err)
 	}
 	states := []*adGuardState{
-		{upstreamDNS: []string{"9.9.9.9"}, catalogue: []map[string]any{{"id": "youtube", "name": "YouTube"}, {"id": "chatgpt", "name": "ChatGPT"}}},
-		{upstreamDNS: []string{"9.9.9.9"}, catalogue: []map[string]any{{"id": "youtube", "name": "YouTube"}}},
+		{
+			statusJSON:  validAdGuardStatusResponse("v0.107.78"),
+			upstreamDNS: []string{"9.9.9.9"},
+			catalogue:   []map[string]any{{"id": "youtube", "name": "YouTube"}, {"id": "chatgpt", "name": "ChatGPT"}},
+		},
+		{
+			statusJSON: `{
+				"version":"v0.107.79",
+				"running":true,
+				"dns_addresses":[
+					"192.0.2.10:5353", "[2001:0db8:0:0::1]:5353", "[fe80::1%eth0]:5353",
+					"https://dns.example/dns-query", "tls://dns.example:853", "quic://dns.example:853"
+				],
+				"dns_port":5353,
+				"protection_enabled":true,
+				"protection_disabled_duration":0
+			}`,
+			upstreamDNS: []string{"9.9.9.9"},
+			catalogue:   []map[string]any{{"id": "youtube", "name": "YouTube"}},
+		},
+	}
+	wantListeners := []configuration.NodeSpecific{
+		{BindHosts: []string{"0.0.0.0"}, DNSPort: 53},
+		{BindHosts: []string{"192.0.2.10", "2001:db8::1", "fe80::1%eth0"}, DNSPort: 5353},
 	}
 	servers := make([]*httptest.Server, 0, len(states))
 	for _, state := range states {
@@ -251,9 +275,16 @@ func TestRelease03AuthoritativeConfigurationWorkflow(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		want := wantListeners[index]
+		if snapshot.Document == nil || snapshot.Document.NodeSpecific.DNSPort != want.DNSPort || !slices.Equal(snapshot.Document.NodeSpecific.BindHosts, want.BindHosts) {
+			t.Fatalf("node %d observation = %+v, want listener %+v", index, snapshot.Document, want)
+		}
 		draft, err = inventoryService.Import(ctx, domain.Actor{UserID: setup.User.ID, RequestID: mustID(t)}, cluster.ID, snapshot.ID, index, true)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if got := draft.Document.NodeOverrides[node.ID]; got.DNSPort != want.DNSPort || !slices.Equal(got.BindHosts, want.BindHosts) {
+			t.Fatalf("node %d imported listener = %+v, want %+v", index, got, want)
 		}
 	}
 	service := controlplane.NewService(store, inventoryService)
@@ -291,6 +322,10 @@ func TestRelease03AuthoritativeConfigurationWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	preview, err := service.PreviewDeployment(ctx, cluster.ID, revisionOne.ID)
+	if err != nil || !preview.Valid || len(preview.Nodes) != len(nodes) {
+		t.Fatalf("deployment preview = %+v, error=%v", preview, err)
+	}
 	deployment, err := service.StartDeployment(ctx, domain.Actor{UserID: setup.User.ID, RequestID: mustID(t)}, cluster.ID, revisionOne.ID, "manual", nil, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -299,7 +334,14 @@ func TestRelease03AuthoritativeConfigurationWorkflow(t *testing.T) {
 	if worked, err := executor.RunOnce(ctx); err != nil || !worked {
 		t.Fatalf("initial deployment worked=%v error=%v", worked, err)
 	}
-	assertDeploymentSucceeded(t, service, deployment.ID, 2)
+	completed := assertDeploymentSucceeded(t, service, deployment.ID, len(nodes))
+	for _, node := range completed.Nodes {
+		verified, err := store.SnapshotByID(ctx, *node.VerificationSnapshotID)
+		want := draft.Document.NodeOverrides[node.NodeID]
+		if err != nil || verified.Document == nil || verified.Document.NodeSpecific.DNSPort != want.DNSPort || !slices.Equal(verified.Document.NodeSpecific.BindHosts, want.BindHosts) {
+			t.Fatalf("node %s read-back = %+v, want listener %+v, error=%v", node.NodeID, verified.Document, want, err)
+		}
+	}
 	for index, state := range states {
 		ids := state.blockedServiceIDs()
 		if len(ids) != 1 || ids[0] != "youtube" {
@@ -410,7 +452,7 @@ func hasRewrite(rewrites []map[string]any, domain, answer string) bool {
 	return false
 }
 
-func assertDeploymentSucceeded(t *testing.T, service *controlplane.Service, id string, nodeCount int) {
+func assertDeploymentSucceeded(t *testing.T, service *controlplane.Service, id string, nodeCount int) controlplane.Deployment {
 	t.Helper()
 	deployment, err := service.Deployment(context.Background(), id)
 	if err != nil {
@@ -424,6 +466,7 @@ func assertDeploymentSucceeded(t *testing.T, service *controlplane.Service, id s
 			t.Fatalf("deployment node = %#v", node)
 		}
 	}
+	return deployment
 }
 
 func mustID(t *testing.T) string {

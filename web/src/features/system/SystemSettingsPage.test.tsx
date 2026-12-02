@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../lib/api";
 import type {
@@ -163,10 +169,14 @@ describe("SystemSettingsPage", () => {
   });
 });
 
-async function firstSaveButton() {
-  const [button] = await screen.findAllByRole("button", {
-    name: "Save runtime settings",
+function firstSaveButton() {
+  return waitFor(() => {
+    const [button] = screen.getAllByRole("button", {
+      name: "Save runtime settings",
+    });
+    if (!(button instanceof HTMLButtonElement) || button.disabled) {
+      throw new Error("expected an enabled Save runtime settings button");
+    }
+    return button;
   });
-  if (!button) throw new Error("expected a Save runtime settings button");
-  return button;
 }

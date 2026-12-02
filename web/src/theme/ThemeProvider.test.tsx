@@ -120,9 +120,11 @@ describe("theme preference", () => {
     await user.click(
       screen.getByRole("button", { name: "Theme preference: Light" }),
     );
+    const selected = screen.getByRole("menuitemradio", { name: "Light" });
+    await waitFor(() => expect(document.activeElement).toBe(selected));
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("menu", { name: "Theme preference" })).toBeNull();
-    expect(document.activeElement).toBe(trigger);
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
   it("does not close before Safari delivers a tapped option click", async () => {

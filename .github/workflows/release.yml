@@ -49,7 +49,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: "1.27.1"
+          go-version: "1.27.4"
           cache: true
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -77,14 +77,24 @@ jobs:
             echo "Tag and resolved release version differ." >&2
             exit 1
           fi
+          commit=$(git rev-parse HEAD)
+          if [[ $(git rev-parse --verify "${GITHUB_SHA}^{commit}") != "${commit}" ]]; then
+            echo "Checked-out commit differs from the workflow source." >&2
+            exit 1
+          fi
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
           echo "publish=${publish}" >> "${GITHUB_OUTPUT}"
-          echo "commit=${GITHUB_SHA}" >> "${GITHUB_OUTPUT}"
+          echo "commit=${commit}" >> "${GITHUB_OUTPUT}"
           echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${GITHUB_OUTPUT}"
           if [[ ${version} == *-* ]]; then echo "prerelease=true" >> "${GITHUB_OUTPUT}"; else echo "prerelease=false" >> "${GITHUB_OUTPUT}"; fi
       - name: Install frontend dependencies
         working-directory: web
         run: npm ci
+      - name: Install PostgreSQL 17 backup clients
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "${GITHUB_PATH}"
       - name: Run release gates
         run: |
           make fmt-check
@@ -93,8 +103,10 @@ jobs:
           make test
           make test-race
           npm --prefix web audit --omit=dev
-          go install golang.org/x/vuln/cmd/govulncheck@v1.7.0
-          govulncheck ./...
+          npm --prefix web audit --include=dev
+          go mod verify
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          govulncheck -show verbose ./...
       - name: Build native release archives and checksums
         env:
           ATLAS_DNS_VERSION: ${{ steps.release.outputs.version }}
@@ -120,7 +132,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.release.outputs.version }}
+          COMMIT: ${{ steps.release.outputs.commit }}
         run: |
+          bash scripts/release-tag.sh check
           if gh release view "v${VERSION}" >/dev/null 2>&1; then
             echo "GitHub Release v${VERSION} already exists." >&2
             exit 1
@@ -146,6 +160,8 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: ${{ steps.release.outputs.publish == 'true' }}
+          pull: true
+          no-cache: true
           tags: ${{ steps.image.outputs.tags }}
           build-args: |
             VERSION=${{ steps.release.outputs.version }}
@@ -158,8 +174,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.release.outputs.version }}
+          COMMIT: ${{ steps.release.outputs.commit }}
           PRERELEASE: ${{ steps.release.outputs.prerelease }}
         run: |
-          args=("v${VERSION}" "dist/release/${VERSION}/"* --title "Atlas DNS Controller ${VERSION}" --generate-notes)
+          bash scripts/release-tag.sh prepare
+          args=("v${VERSION}" "dist/release/${VERSION}/"* --title "Atlas DNS Controller ${VERSION}" --generate-notes --verify-tag --target "${COMMIT}")
           if [[ ${PRERELEASE} == true ]]; then args+=(--prerelease); fi
           gh release create "${args[@]}"

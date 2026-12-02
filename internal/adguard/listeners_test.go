@@ -81,12 +81,12 @@ func TestPlainDNSBindHosts(t *testing.T) {
 	for _, test := range []struct{ addresses, want []string }{
 		{[]string{"192.168.1.100", "https://server.localdomain/dns-query", "tls://server.localdomain:853", "quic://server.localdomain:853"}, []string{"192.168.1.100"}},
 		{[]string{"0.0.0.0", "::", "https://dns.example/dns-query"}, []string{"0.0.0.0", "::"}},
-		{[]string{" 2001:0db8:0:0::1 ", " 192.168.1.100 "}, []string{"2001:db8::1", "192.168.1.100"}},
+		{[]string{" 2001:0db8:0:0::1 ", " 192.168.1.100 ", "fe80::1%eth0"}, []string{"2001:db8::1", "192.168.1.100", "fe80::1%eth0"}},
 		{[]string{"hello", "garbage://", "https://dns.example/dns-query"}, []string{}},
 		{nil, []string{}},
 	} {
 		original := append([]string(nil), test.addresses...)
-		got := plainDNSBindHosts(test.addresses)
+		got := plainDNSBindHosts(test.addresses, 53)
 		if !reflect.DeepEqual(got, test.want) {
 			t.Errorf("plainDNSBindHosts(%v) = %v, want %v", test.addresses, got, test.want)
 		}

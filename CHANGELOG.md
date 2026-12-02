@@ -5,7 +5,51 @@ All notable changes to Atlas DNS Controller are documented in this file.
 The stable 1.x line follows Semantic Versioning for documented public
 interfaces.
 
-## 1.1.1 - Unreleased
+## 1.1.2 - Unreleased
+
+See the [1.1.2 release notes](docs/operations/release-1.1.2.md).
+
+### Security
+
+- Updated Vite to 6.4.6, Vitest and its mocker to 4.1.12, and
+  `source-map-js` to 1.3.0 to resolve the frontend security advisories.
+- Updated the transitive development dependency `ws` to 8.23.1 to resolve
+  GHSA-37g9-w4hg-h9qr.
+- Raised the minimum Go version to 1.27.4 and updated `golang.org/x/text` to
+  0.44.0 and `golang.org/x/crypto` to 0.59.0 to resolve the Go scan findings.
+- Moved the frontend builder, Go builder, and controller runtime to Debian 13
+  Trixie and applied available package updates. The runtime includes the Debian
+  fixes for CVE-2025-6020, CVE-2026-124851, and CVE-2026-85091.
+- Added a full npm audit alongside the production-only audit in CI and
+  release builds. Both workflows now use verbose govulncheck 1.10.0.
+  The [1.1.2 remediation record](docs/security/1.1.2-remediation.md)
+  lists the advisory dispositions and validation results.
+
+### Fixed
+
+- AdGuard Home nodes using non-standard DNS ports can be observed, imported,
+  and verified during deployment. Explicit listener ports must match `dns_port`,
+  and node-specific `bindHosts` stores canonical IPs with IPv6 zones preserved.
+  Thanks to Steven Carter (`@stevenwcarter`).
+  [PR #45](https://github.com/benchristian88/atlas-dns/pull/45)
+- A node with an explicitly selected wildcard listener override (`0.0.0.0`
+  or `::`) can validate, deploy, and reconcile as its interface addresses
+  change. Atlas still verifies the plain DNS port and every explicit address
+  in the override. Thanks to Steven Carter (`@stevenwcarter`).
+  [PR #46](https://github.com/benchristian88/atlas-dns/pull/46)
+- Release bundles pin the included Docker Compose environment sample to the
+  bundled release version.
+- Controller update checks rebuild their cache after Standard and Full backup
+  restores and honor the restored update-check setting.
+- Manual Release runs bind the release tag to the exact commit used to build
+  the artifacts and reject tags that point to another commit.
+
+### Compatibility
+
+- The migration chain remains at `000019`, canonical configuration remains
+  schema v2, and the existing `/api/v1` routes and payloads apply.
+
+## 1.1.1 - Released 2026-10-03
 
 ### Maintenance
 

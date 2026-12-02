@@ -625,7 +625,7 @@ func validateListenerStatus(status statusResponse) error {
 	plainAddressSeen := false
 	for _, address := range status.DNSAddresses {
 		address = strings.TrimSpace(address)
-		if _, err := netip.ParseAddr(address); err == nil {
+		if _, ok := plainListenerAddr(address, status.DNSPort); ok {
 			plainAddressSeen = true
 		} else if !isEncryptedDNSEndpoint(address) {
 			return domain.NewError(domain.ErrorNodeResponse, "the node returned an invalid DNS listener configuration")
@@ -639,14 +639,27 @@ func validateListenerStatus(status statusResponse) error {
 
 // plainDNSBindHosts extracts only plain listener identity. Encrypted endpoint
 // URIs in status are informational and are never bind hosts or fetch targets.
-func plainDNSBindHosts(addresses []string) []string {
+func plainDNSBindHosts(addresses []string, dnsPort int) []string {
 	hosts := make([]string, 0, len(addresses))
 	for _, address := range addresses {
-		if ip, err := netip.ParseAddr(strings.TrimSpace(address)); err == nil {
+		if ip, ok := plainListenerAddr(strings.TrimSpace(address), dnsPort); ok {
 			hosts = append(hosts, ip.String())
 		}
 	}
 	return hosts
+}
+
+// plainListenerAddr accepts a bare IP or an IP with an explicit, matching DNS
+// port. IPv6 addresses with a port must be bracketed.
+func plainListenerAddr(address string, dnsPort int) (netip.Addr, bool) {
+	if ip, err := netip.ParseAddr(address); err == nil {
+		return ip, true
+	}
+	addrPort, err := netip.ParseAddrPort(address)
+	if err != nil || addrPort.Port() == 0 || int(addrPort.Port()) != dnsPort {
+		return netip.Addr{}, false
+	}
+	return addrPort.Addr(), true
 }
 
 func isEncryptedDNSEndpoint(address string) bool {
@@ -718,7 +731,7 @@ func configurationDocument(version string, status statusResponse, dns dnsInfoRes
 			CacheTTLMin: dns.CacheTTLMin, CacheTTLMax: dns.CacheTTLMax, CacheOptimistic: dns.CacheOptimistic, UpstreamMode: dns.UpstreamMode,
 			UsePrivateReverse: dns.UsePrivateReverse, ResolveClients: dns.ResolveClients, UpstreamTimeout: valueOrDefault(dns.UpstreamTimeout, 0),
 		}, Filtering: configuration.Filtering{Enabled: enabled, UpdateInterval: filtering.Interval, FilterURLs: filterURLs, WhitelistURLs: whitelistURLs, UserRules: filtering.UserRules}},
-		NodeSpecific: configuration.NodeSpecific{BindHosts: plainDNSBindHosts(status.DNSAddresses), DNSPort: status.DNSPort},
+		NodeSpecific: configuration.NodeSpecific{BindHosts: plainDNSBindHosts(status.DNSAddresses, status.DNSPort), DNSPort: status.DNSPort},
 		ObservedOnly: configuration.ObservedOnly{ProductVersion: version, ProtectionDisabledUntil: protectionDisabledUntil(dns.ProtectionDisabledUntil)},
 		Unsupported:  []configuration.Unsupported{{Section: "tls_mutation", Reason: "TLS is inventory-only until controller secret references are implemented"}},
 	}

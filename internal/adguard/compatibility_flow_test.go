@@ -153,6 +153,7 @@ func TestV1RecognitionDoesNotBypassResponseValidation(t *testing.T) {
 			{"wrong type", http.StatusOK, `{"dns_addresses":42}`, domain.ErrorNodeResponse},
 			{"missing required fields", http.StatusOK, `{}`, domain.ErrorNodeResponse},
 			{"garbage metadata", http.StatusOK, `{"dns_addresses":["192.168.1.100","garbage://"],"dns_port":53,"protection_enabled":true,"protection_disabled_duration":0}`, domain.ErrorNodeResponse},
+			{"mismatched plain listener port", http.StatusOK, `{"dns_addresses":["192.0.2.10:5353","[::1]:3053"],"dns_port":5353,"protection_enabled":true,"protection_disabled_duration":0}`, domain.ErrorNodeResponse},
 			{"encrypted only", http.StatusOK, `{"dns_addresses":["https://dns.example/dns-query"],"dns_port":53,"protection_enabled":true,"protection_disabled_duration":0}`, domain.ErrorNodeResponse},
 			{"oversized response", http.StatusOK, strings.Repeat(" ", maxConfigurationBody+1), domain.ErrorNodeResponse},
 		} {

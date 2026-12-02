@@ -128,14 +128,28 @@ does not treat it as a configuration mutation.
 
 ## Listener identity
 
-`/control/status.dns_addresses` may mix bare IPs and `https://`, `tls://` or
-`quic://` endpoints. The adapter trims and parses entries, requires a valid DNS
-port and at least one plain IP, and rejects malformed or unknown metadata.
-Only canonical bare IPs enter `NodeSpecific.BindHosts`; encrypted URIs are
-informational and never fetched, stored as bind hosts, or made editable.
-Existing protection semantics remain mandatory. The extraction preserves source
-order; normal canonicalization still sorts/deduplicates bind hosts. TLS mutation
-remains inventory-only and no schema/database expansion is introduced.
+`/control/status.dns_addresses` accepts bare IPv4 and IPv6 addresses. AdGuard
+Home appends the port when plain DNS uses a non-standard port. Atlas accepts
+IPv4 with a port, such as `192.0.2.10:3053`, and bracketed IPv6 with a port,
+such as `[2001:db8::1]:3053` or `[fe80::1%eth0]:3053`. An explicit plain listener
+port must equal `dns_port`, which must be in the range 1–65535.
+
+`NodeSpecific.BindHosts` stores canonical IPs with any IPv6 zone preserved.
+`NodeSpecific.DNSPort` stores the separate port. Extraction preserves source
+order before canonicalization sorts and deduplicates bind hosts.
+
+The list may also contain `https://`, `tls://` and `quic://` endpoints as
+informational metadata. Atlas never follows them as connection targets. A list
+with missing plain listener identity, an invalid port, or any malformed or
+unknown entry fails configuration observation. Protection validation still
+applies. Bind hosts and DNS port are verification-only during deployment.
+
+When a bind host is `0.0.0.0` or `::`, AdGuard Home can expand it to
+interface addresses from both IP families in this response. The status
+payload alone cannot distinguish an expanded wildcard from individually
+configured addresses. Atlas retains the reported addresses in the snapshot.
+The [desired wildcard policy](../architecture/configuration-model.md#wildcard-listener-overrides)
+applies only when comparing a revision or draft against a node observation.
 
 ## Statistics contract
 
