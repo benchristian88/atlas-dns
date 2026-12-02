@@ -12,19 +12,19 @@ a compatibility commitment. **Unsupported** must not be advertised as working.
 | AdGuard Home | Future major (2.x+) or malformed version | Unknown | Inventory and managed writes are blocked pending review; unknown is not reported as unsupported evidence. |
 | PostgreSQL | 17 | Tested and supported | Matching PostgreSQL 17 `pg_dump`/`pg_restore` required. |
 | PostgreSQL | Other majors | Unsupported | No schema or backup claim. |
-| Native | Debian 13 with systemd, amd64/arm64 | Supported release target; RC gate pending | Prebuilt release archive with no build toolchain. Record clean-host evidence for the candidate. |
-| Container | Linux amd64/arm64 | Supported release target; RC gate pending | One public multi-platform GHCR image. Verify anonymous pull and manifest for the candidate. |
-| Docker | Maintained Docker Engine with Compose v2 | Supported release target; RC gate pending | Production Compose pulls; no socket or privileged mode. |
-| Portainer | Stack using repository `compose.yaml` | Supported release target; RC gate pending | Same GHCR image/configuration; environment entered in Portainer. |
+| Native | Debian 13 with systemd, amd64/arm64 | Supported | Prebuilt release archive. Published installer exercised on arm64 and emulated amd64 during candidate qualification. The maintainer confirmed the production systemd upgrade to 1.1.2. |
+| Container | Linux amd64/arm64 | Supported | One public Debian 13 Trixie controller image. Both platform manifests were verified for 1.1.2. |
+| Docker | Maintained Docker Engine with Compose v2 | Supported | Pull-only Compose with official PostgreSQL 17 Bookworm. The maintainer confirmed the stable 1.1.2 upgrade on the test Proxmox Docker LXC. |
+| Portainer | Stack using release `compose.yaml` | Supported | Same GHCR image and Compose stack. Git redeploy with persisted volumes was exercised during candidate qualification. |
 | Browser | Current Chromium desktop/mobile | Tested and supported | Automated accessibility/DOM and packaged responsive baseline. |
-| Browser | Current Firefox and Safari/iOS | Supported release target; external gate pending | Automated DOM checks do not substitute for packaged browser evidence. |
-| PWA | Current Chromium/Android and Safari/iOS Add to Home Screen | Supported metadata; external gate pending | Standalone metadata/icons; no offline service worker. |
+| Browser | Current Firefox and Safari/iOS | Supported release target | Packaged Firefox ESR checks passed on RC1. Safari was unavailable during 1.1.2 qualification. |
+| PWA | Current Chromium/Android and Safari/iOS Add to Home Screen | Supported metadata | Standalone metadata and icons. App functions require access to the controller. Physical Android and iOS installation was unavailable during 1.1.2 qualification. |
 | Upgrade | 1.0.x → later documented 1.x | Supported policy | Backup first; ordered forward migrations and release notes. |
 | Upgrade | 1.0.0 → 1.0.1 | Supported, schema-neutral | Preserve environment/volumes; the v1.0.0 migration ledger is accepted unchanged. |
 | Upgrade | 1.0.1 → 1.0.2 | Supported, forward migration | Back up first; startup applies `000015` for notification delivery diagnostics/history indexing. |
 | Upgrade | 1.0.2 → 1.1.0 | Supported, forward migration | Back up first; startup applies `000016` through `000019`, imports legacy runtime values once, retains immutable schema-1 records through a non-deployable read conversion, preserves webhook channels, adds stable Audit Log keyset paging, and adds optional per-user MFA state. |
 | Upgrade | 1.1.0 → 1.1.1 | Supported, schema-neutral | No new migrations or canonical schema changes; refresh/import encrypted-DNS nodes after updating. |
-| Upgrade | 1.1.1 → 1.1.2 | Schema-neutral, qualification pending | PostgreSQL 17, migrations through `000019`, canonical schema v2. Create and preflight a backup before upgrading. |
+| Upgrade | 1.1.1 → 1.1.2 | Supported, schema-neutral | PostgreSQL 17, migrations through `000019`, canonical configuration schema v2, and backup format v1. Create and preflight a backup before upgrading. |
 | Upgrade | Any pre-1.0 installation → 1.0 | Unsupported in place | Destroy/rebuild and fresh Atlas installation. |
 | Backup | Atlas backup format v1 within compatible 1.x schema | Supported | Newer application/schema inputs fail closed. |
 | Backup | Pre-1.0 `.aghhabackup`/`AGHHABACKUP` | Unsupported | Not interpreted as Atlas backup v1. |
@@ -34,14 +34,21 @@ a compatibility commitment. **Unsupported** must not be advertised as working.
 This matrix describes Atlas DNS Controller compatibility, not endorsement or
 support by AdGuard Software, Docker, Portainer, PostgreSQL, or browser vendors.
 
+Platform evidence and any checks with limited coverage are recorded in the
+[1.1.2 qualification closeout](../engineering/release-1.1.2-qualification.md#stable-release-closeout).
+
 Atlas uses AdGuard Home's legacy `/control` API generation. It accepts stable
 v0.107.78 and later compatible 0.x releases and all syntactically valid v1.x
 versions, subject to normal API response and capability validation. A prerelease
 of the minimum `v0.107.78` remains below that stable minimum. v0.107.78 and
-v0.107.79 are release-tested; representative v1 beta/stable fixtures add
-contract regression coverage, not real-device qualification. There is no upper
-minor/patch limit within 1.x. Future major (2.x+) or malformed versions remain
-unknown and fail closed. The unfinished AdGuard `/api/v1` API is not used.
+v0.107.79 are release-tested. Representative v1 beta and stable fixtures add
+contract regression coverage. RC1 also exercised status and inventory on
+official AdGuard Home `v1.0.0` and `v1.1.0-b.1` images.
+[Published candidate runtime evidence](../engineering/release-1.1.2-qualification.md#published-installs-and-deployment)
+
+There is no upper minor/patch limit within 1.x. Future major (2.x+) or
+malformed versions remain unknown and fail closed. The unfinished AdGuard
+`/api/v1` API is not used.
 
 For Atlas v1.1.1, live validation on AdGuard Home v0.107.79 confirmed observation
 and configuration import with plain DNS on port 53 and DoH/DoT/DoQ enabled.
@@ -53,7 +60,7 @@ encrypted endpoint URIs from `/control/status.dns_addresses`. See the
 [sanitised live validation evidence](release-1.1.1.md#live-encrypted-dns-validation).
 This real-world test used v0.107.79, not AdGuard Home v1.x.
 
-The upcoming 1.1.2 patch supports port-qualified plain listener addresses that
+Atlas 1.1.2 supports port-qualified plain listener addresses that
 AdGuard Home reports in `/control/status` for non-standard DNS ports. IPv4 and
 bracketed IPv6 entries can include a port matching `dns_port`. Atlas stores the port
 separately from canonical bind addresses, including scoped IPv6, and accepts

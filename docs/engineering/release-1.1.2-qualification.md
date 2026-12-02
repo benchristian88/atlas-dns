@@ -1,10 +1,11 @@
 # Atlas DNS 1.1.2 Qualification
 
-**Ready for hosted RC2 qualification.** The release uses the Trixie Atlas
-controller image and official `postgres:17-bookworm`. Stable promotion follows
-the normal security and operator qualification gates. The
-[maintainer risk acceptance](../security/1.1.2-remediation.md#maintainer-risk-acceptance-for-bookworm)
-records the assessed upstream advisories and deployment assumptions.
+**Closed on 2 December 2026.** RC2 was accepted for promotion and Atlas DNS
+Controller 1.1.2 was published as stable. The release uses the Debian 13 Trixie
+controller image and official `postgres:17-bookworm`.
+[Final RC2 acceptance](#final-rc2-acceptance) ·
+[Stable release closeout](#stable-release-closeout) ·
+[Maintainer risk acceptance](../security/1.1.2-remediation.md#maintainer-risk-acceptance-for-bookworm)
 
 Both published `v1.1.2-rc.1` controller architectures had the Debian
 findings, and RC1 controller update checks failed after a clean-database restore.
@@ -14,23 +15,24 @@ the checks against commit `12cb97a41ab14a609b38426c9b334a4b3a9a1020`.
 ## Baseline and scope
 
 The clean `release/1.1.2` branch started at `09b1a6191467277efebf4e079d7f0ba14e31417a`,
-also the local `dev` and `origin/dev` tip. Both original contributor commits
-(`b5c79d2`, `82e0aee`) and the frontend, Go, and gate-remediation commits
-(`877118e`, `25b7877`, `09b1a61`) are in its ancestry.
+the local `dev` and `origin/dev` tip at the start of qualification. Both
+original contributor commits (`b5c79d2`, `82e0aee`) and the frontend, Go,
+and gate-remediation commits (`877118e`, `25b7877`, `09b1a61`) are in its
+ancestry.
 
-The diff from `v1.1.1` contains two AdGuard Home listener fixes, their regression
-tests, dependency and audit remediation, and release preparation. The
-configuration document shapes and schema version are unchanged. The
-operational comparator accepts wildcard listener intent under the documented
-verification rules. `internal/api`, `internal/database`, and `migrations/` have
-no changes from `v1.1.1`. The PostgreSQL ledger ends at `000019`, canonical
-configuration remains schema v2, and the controller is outside the DNS path.
+At that starting point, the diff from `v1.1.1` contained two AdGuard Home
+listener fixes, their regression tests, and dependency and audit remediation.
+The operational comparator accepts wildcard listener intent within the
+existing configuration document shape and schema version. The starting tip's
+`internal/api`, `internal/database`, and `migrations/` matched `v1.1.1`. The
+PostgreSQL ledger ends at `000019`, canonical configuration uses schema v2,
+and the controller is outside the DNS path.
 
 Reviewed hosted CI run `46610030502` and its logs. The test job checked out
 `09b1a619` on `dev` and passed formatting, lint, PostgreSQL-backed regression
 and race tests, both npm audits, verbose govulncheck, build, Compose validation,
 and the production container smoke test on Linux amd64. It used Go 1.27.4,
-Node.js 22.23.5, and PostgreSQL 17.12. The RC tip requires its own hosted run.
+Node.js 22.23.5, and PostgreSQL 17.12. This run preceded the published candidates.
 [Hosted CI run](https://github.com/benchristian88/atlas-dns/actions/runs/46610030502)
 
 ## Phase D2 live acceptance
@@ -113,8 +115,9 @@ the Bookworm image stages. [Go releases](https://go.dev/doc/devel/release#go1.27
 
 ## Local findings and handoff
 
-- Release assembly now emits the exact build version in the packaged Compose
-  sample. The checked-in sample and stable install examples use `1.1.1`.
+- Release assembly began emitting the exact build version in the packaged
+  Compose sample. At that stage the checked-in sample and install examples
+  used the then-current stable `1.1.1`.
 - The refreshed full npm audit exposed high-severity GHSA-37g9-w4hg-h9qr in
   development dependency `ws` 8.21.1. The lockfile now selects 8.23.1 within
   jsdom's existing range. Both audit gates passed on the secured commit.
@@ -144,6 +147,7 @@ Qualification on 2 December 2026 used the prerelease `v1.1.2-rc.1` at commit
 `71d7bdf16b9ea161e8d71590155e89bd6ac2a1e5` through the published commit are
 documentation only. The local repository, migration, browser and prior-baseline
 upgrade evidence above continues to apply within its recorded scope.
+The findings and follow-up below reflect the state at RC1.
 
 ### Published delivery and binary metadata
 
@@ -396,11 +400,11 @@ has SHA-256
 
 ### RC2 local disposition
 
-The local controller remediation meets the RC2 candidate requirements.
-Hosted CI, artefact checks, exact image security review, and published operator
-qualification remain open. The official PostgreSQL service retains the Bookworm
-volume contract. The maintainer accepted the assessed residual findings under
-the [security release gate](../security/security-release-gate.md).
+The local controller remediation met the RC2 candidate requirements. At that
+stage, hosted CI, artefact checks, exact image security review, and published
+operator qualification were still open. The official PostgreSQL service
+retained the Bookworm volume contract. The maintainer accepted the assessed
+residual findings under the [security release gate](../security/security-release-gate.md).
 
 ## Maintainer scope validation
 
@@ -428,8 +432,8 @@ The cases covered RC2 and stable metadata, prerelease image tags, commit
 mismatches, annotated tags, create-only tag preparation, and existing-release
 and image guards. Documentation validation passed. Previously recorded
 multi-architecture builds, scans, and recovery evidence apply to the retained
-code and image inputs. Hosted validation remains required for the exact RC2
-build and its published artefacts.
+code and image inputs within the scope recorded above. This review preceded
+the hosted RC2 run.
 
 ## Historical container trials
 
@@ -473,3 +477,80 @@ has the same-database scan comparison and advisory dispositions.
 The archive `atlas-dns-1.1.2-bookworm-local-evidence.tar.gz` includes raw scans,
 Debian tracker dispositions, inventories, attestations, and validation logs.
 Its SHA-256 is `3362f23c83de5b13bcb00596cb1107e4805fc59bc6312a8452bfd58513ce563f`.
+
+## Final RC2 acceptance
+
+RC2 was accepted for stable promotion on 2 December 2026. GitHub published
+`v1.1.2-rc.2` as a prerelease and reported successful CI and Release runs for
+that tag. The local RC2 qualification above records the listener
+regressions, the recovery fix, and the container remediation that supported
+promotion.
+[RC2 GitHub Release](https://github.com/benchristian88/atlas-dns/releases/tag/v1.1.2-rc.2) ·
+[RC2 CI](https://github.com/benchristian88/atlas-dns/actions/runs/46783420625) ·
+[RC2 Release run](https://github.com/benchristian88/atlas-dns/actions/runs/46783420451)
+
+The published RC2 and stable tags both resolve to
+`9ba36a845094af40c5cf06bc2d5aea71e0fb168e`. PR #50 merged that commit into
+`main` at `bc88b311d61574282e6a1829bf8c763fb56bab0f` with an identical
+source tree. Local `dev` and `origin/dev` matched the tagged commit at the
+start of closeout.
+[Source commit](https://github.com/benchristian88/atlas-dns/commit/9ba36a845094af40c5cf06bc2d5aea71e0fb168e) ·
+[PR #50](https://github.com/benchristian88/atlas-dns/pull/50)
+
+## Stable release closeout
+
+GitHub published stable `v1.1.2` at `2026-12-02T02:11:15Z`.
+Hosted CI and Release succeeded on the stable tag.
+[Stable GitHub Release](https://github.com/benchristian88/atlas-dns/releases/tag/v1.1.2) ·
+[Stable CI](https://github.com/benchristian88/atlas-dns/actions/runs/46792394580) ·
+[Stable Release run](https://github.com/benchristian88/atlas-dns/actions/runs/46792394459)
+
+### Maintainer-confirmed acceptance
+
+- The test Proxmox Docker LXC was upgraded to the published stable release
+  and was operating correctly.
+- The production native systemd installation was upgraded to the published
+  stable release and was operating correctly.
+- GitHub Dependabot finished its refresh and the outstanding repository
+  security alerts cleared.
+- Manual acceptance found no further application defects.
+
+### Published artifact verification
+
+- All seven downloads per release matched the SHA-256 digests in GitHub's
+  release metadata. Each published checksum file verified all six entries
+  covering both native archives, the Compose file, the environment sample,
+  the systemd installer and the licence. Both release samples select their
+  exact build version. Both Compose files use the official Bookworm database
+  service with the existing `postgres-data` mount.
+  [Stable checksums](https://github.com/benchristian88/atlas-dns/releases/download/v1.1.2/checksums.txt) ·
+  [RC2 checksums](https://github.com/benchristian88/atlas-dns/releases/download/v1.1.2-rc.2/checksums.txt)
+- Both releases bundle four statically linked Linux executables per
+  architecture, matching frontend assets, the systemd unit, README and
+  licence. All executables report Go 1.27.4, the tagged source commit and
+  `vcs.modified=false`. The controller and backup binaries carry the
+  release version and UTC build time. The stable build time is
+  `2026-12-02T02:06:05Z`. The RC2 build time is `2026-12-02T00:59:15Z`.
+- Anonymous GHCR requests verified the raw index, platform manifest, config,
+  and attestation digests for `linux/amd64` and `linux/arm64` on both tags.
+  The OCI configurations report the matching release version, commit and build
+  time and specify user `10001:10001`. The unsigned SPDX SBOM and SLSA
+  provenance statements name their respective platform manifest digests.
+  Provenance build arguments match the release identities. The `1`, `1.1`,
+  and `latest` aliases resolved to the stable index at closeout.
+  [GHCR package](https://github.com/benchristian88/atlas-dns/pkgs/container/atlas-dns)
+
+| GHCR reference | OCI index digest |
+| --- | --- |
+| `1.1.2` | `sha256:748bab6edd51925a533fef32f3af68a0272aec7f172bb8e1878fe9941b3d9141` |
+| `1.1.2-rc.2` | `sha256:4b9e927bbdf46235164f2e3f91f13dd60c98d46e8c148598af38bb621584ea85` |
+
+### Checks without final-build evidence
+
+| Check | Recorded coverage and limits |
+| --- | --- |
+| Build-only rehearsal and pre-promotion alias state | The tagged RC2 CI and publishing runs succeeded. A separate hosted RC2 build-only rehearsal and the stable alias digests immediately after RC2 publication are unverified. The recorded rehearsal and historical alias check apply to RC1. |
+| Image and dependency security | The published controller metadata and SBOMs were verified. Fresh vulnerability scans of the exact published controller images, full anonymous layer pulls, and the database digests in the accepted stable deployments are unverified. Individual Dependabot alert histories were unavailable to the public check. [Security closeout](../security/1.1.2-remediation.md#stable-release-closeout) |
+| Clean install, restart, and redeploy | The published RC1 evidence covers the clean-host installer, Docker and Portainer, with emulated amd64 checks where recorded. The checksum-rejection test used a local RC. The two stable upgrades are maintainer-confirmed. Repeating those clean-install and redeploy checks on RC2 or stable is unverified. |
+| Baseline upgrades, recovery, and update checks | Prior baseline upgrades and RC1 packaged recovery are recorded above. Local RC2 Standard and Full restore checks verified cache recovery, ledger `000019`, and schema v2. A separate exact-build replay of all baselines, full recovery, and manual update-awareness checks on RC2 or stable is unverified. |
+| Node, browser, and workload coverage | Phase D2 and published RC1 record listener and real-node results. Historical browser checks cover Chromium and Firefox ESR. Separate final-build checks of those workflows, Safari, physical Android/iOS installation, and sustained production-load and recovery timing remain unverified. |

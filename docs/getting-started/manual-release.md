@@ -11,10 +11,10 @@ by the systemd installer.
 6. Install the four commands under `bin/`, serve the bundled `web/` directory via
    `WEB_DIST_DIR`, and provide the documented runtime environment.
 
-Example for Linux amd64:
+Download, verify, and extract the stable 1.1.2 archive for Linux amd64.
 
 ```bash
-version=1.1.1
+version=1.1.2
 curl -fsSLO "https://github.com/benchristian88/atlas-dns/releases/download/v${version}/atlas-dns_${version}_linux_amd64.tar.gz"
 curl -fsSLO "https://github.com/benchristian88/atlas-dns/releases/download/v${version}/checksums.txt"
 grep " atlas-dns_${version}_linux_amd64.tar.gz$" checksums.txt | sha256sum --check
@@ -25,9 +25,9 @@ The bundle includes the controller, backup, administrator recovery, and
 migration commands, frontend, systemd unit, README, and BUSL-1.1 licence.
 The native distribution requires the controller and its matching frontend.
 
-For a supervised manual run, provision PostgreSQL 17, export the stable runtime
-values from [`.env.example`](../../.env.example), set `WEB_DIST_DIR` to the
-bundle's `web/` directory, and run the matching migration/controller binaries:
+For a supervised manual run, provision PostgreSQL 17, set the controller
+environment, and point `WEB_DIST_DIR` to the bundle's `web/` directory.
+[Runtime environment reference](../reference/runtime-environment.md)
 
 ```bash
 export APP_ENV=production

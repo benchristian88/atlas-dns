@@ -41,9 +41,9 @@ applies only pending migrations `000016` through `000019`. Existing migration
 names and checksums remain authoritative; migrations must not be edited,
 squashed, deleted, or renumbered.
 
-The `v1.1.0 → v1.1.1` patch and the planned `v1.1.1 → v1.1.2` upgrade retain
-the `000019` ledger and canonical schema v2. Create and preflight a backup and
-preserve runtime settings for each update. See the
+The `v1.1.0 → v1.1.1` and `v1.1.1 → v1.1.2` upgrades retain the `000019`
+ledger, canonical configuration schema v2, and backup format v1. Create and
+preflight a backup and preserve runtime settings for each update. See the
 [1.1.1 release notes](release-1.1.1.md) and
 [1.1.2 release notes](release-1.1.2.md).
 

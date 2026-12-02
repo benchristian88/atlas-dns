@@ -112,6 +112,9 @@ See the [architecture overview](docs/architecture/architecture.md) and
 Supported production installation methods consume prebuilt release artefacts.
 Operators do not need Go, Node.js, npm, Make, or a source checkout.
 
+The current stable release is 1.1.2.
+[GitHub Release v1.1.2](https://github.com/benchristian88/atlas-dns/releases/tag/v1.1.2)
+
 | Method | Canonical guide | Distribution |
 |---|---|---|
 | Docker Compose | [Docker guide](docs/getting-started/docker.md) | Public multi-platform GHCR image |

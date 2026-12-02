@@ -17,6 +17,7 @@ backup archives/passphrases, private Query Log data, or raw node responses.
 ## Supported versions and environments
 
 - The latest stable 1.x release receives normal defect and documentation work.
+  [Latest stable GitHub Release](https://github.com/benchristian88/atlas-dns/releases/latest)
 - A superseded 1.x release may receive upgrade guidance, but fixes normally
   require moving to the latest stable 1.x release.
 - Only environments marked **Supported** or **Tested** in the
