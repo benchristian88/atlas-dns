@@ -9,8 +9,8 @@ documentation, and release engineering enter the candidate.
 Release tags include the `v` prefix, while build versions and release output
 directories do not. The reusable forms are `vX.Y.Z-rc.N` / `X.Y.Z-rc.N` for a
 release candidate and `vX.Y.Z` / `X.Y.Z` for a final release. For the current
-release, development builds report `1.1.2-dev`. The first candidate uses
-`v1.1.2-rc.1` for the tag and `1.1.2-rc.1` for artefacts. The final tag is
+release, development builds report `1.1.2-dev`. The next candidate uses
+`v1.1.2-rc.2` for the tag and `1.1.2-rc.2` for artefacts. The final tag is
 `v1.1.2` after qualification.
 
 Go 1.27.4 is the minimum build version and the compiler/runtime pinned in CI,
@@ -118,26 +118,28 @@ the exact commit, build version, and platform under test.
 
 ### Maintainer checklist
 
-- [ ] Review the local `release/1.1.2` tip and obtain green hosted CI on that
-  exact commit. Run the Release workflow with `version=1.1.2-rc.1` and
+- [ ] Review the RC2 tip and obtain green hosted CI on that exact commit.
+  Run the Release workflow with `version=1.1.2-rc.2` and
   `publish=false` for a build rehearsal. Check both Linux archives, checksum
   entries, and Go 1.27.4 build metadata for all four commands in each archive.
   Verify the controller version, commit and build time. Confirm the
-  multi-platform image build and review base-image findings.
-- [ ] Tag the reviewed commit `v1.1.2-rc.1` and push that tag to trigger
+  multi-platform controller build. Record the official Bookworm digest used
+  in Compose qualification and check it against the
+  [maintainer risk acceptance](../security/1.1.2-remediation.md#maintainer-risk-acceptance-for-bookworm).
+- [ ] Tag the reviewed commit `v1.1.2-rc.2` and push that tag to trigger
   Release. Verify the GitHub prerelease, notes, and downloads. Confirm the
   exact GHCR prerelease tag pulls anonymously and its manifest contains
   `linux/amd64` and `linux/arm64`. Review SBOM and provenance attestations
   against the published image digest. Check the stable image tags still
   resolve to their prior digests.
 - [ ] Install the published candidate in clean Docker Compose, Portainer,
-  and Debian 13/systemd environments. Set `ATLAS_DNS_VERSION=1.1.2-rc.1`
-  and select `v1.1.2-rc.1` in Portainer Git mode. Verify pull-only Compose,
+  and Debian 13/systemd environments. Set `ATLAS_DNS_VERSION=1.1.2-rc.2`
+  and select `v1.1.2-rc.2` in Portainer Git mode. Verify pull-only Compose,
   installer download and checksum enforcement, service health, metadata,
   persistence, restart, and redeploy. Use packaged artefacts on amd64 and
   arm64 without installing build tools.
 - [ ] Exercise the supported upgrade baselines and the packaged `v1.1.1 →
-  v1.1.2-rc.1` upgrade with existing state. Back up and preflight before
+  v1.1.2-rc.2` upgrade with existing state. Back up and preflight before
   updating, verify the `000019` ledger and schema v2, and restore a verified
   backup offline into a new empty database. Complete the
   [recovery checks](../operations/backup-and-restore.md#post-restore-verification).

@@ -83,10 +83,10 @@ observation and verification of existing fields. AdGuard Home compatibility
 continues to use the legacy `/control` adapter. See the
 [compatibility matrix](compatibility-matrix.md).
 
-The shipped Compose database service continues to use `postgres:17-bookworm`.
-The Trixie controller connects to that service over PostgreSQL's client
-protocol. A database image migration requires its own collation and recovery
-qualification.
+Compose and Portainer use the official `postgres:17-bookworm` database image.
+Keep the existing Compose project and `postgres-data` volume. Keep the database
+port private and restrict database access to trusted clients. Follow the
+[Bookworm advisory disposition and operator guidance](../security/1.1.2-remediation.md#maintainer-risk-acceptance-for-bookworm).
 
 Create and preflight a backup and preserve the environment and volumes before
 updating. After installing the exact published artefact, confirm `/health`,

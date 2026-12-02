@@ -1,9 +1,14 @@
-# Atlas DNS 1.1.2 Phase E1 Qualification
+# Atlas DNS 1.1.2 Qualification
 
-**HOLD for stable promotion.** Both published `v1.1.2-rc.1` images contain
-confirmed High-severity Debian findings with fixes available. Controller
-update checks also fail after a clean-database restore. The
-[published candidate qualification](#published-candidate-qualification) records
+**Ready for hosted RC2 qualification.** The release uses the Trixie Atlas
+controller image and official `postgres:17-bookworm`. Stable promotion follows
+the normal security and operator qualification gates. The
+[maintainer risk acceptance](../security/1.1.2-remediation.md#maintainer-risk-acceptance-for-bookworm)
+records the assessed upstream advisories and deployment assumptions.
+
+Both published `v1.1.2-rc.1` controller architectures had the Debian
+findings, and RC1 controller update checks failed after a clean-database restore.
+The [published candidate qualification](#published-candidate-qualification) records
 the checks against commit `12cb97a41ab14a609b38426c9b334a4b3a9a1020`.
 
 ## Baseline and scope
@@ -389,12 +394,82 @@ The preserved RC1 scan archive `atlas-dns-1.1.2-rc.1-scan-evidence.tar.gz`
 has SHA-256
 `c48333c83fae9d0211b660127b5187195a44de57ef48593d27fda826fc53ff20`.
 
-### Disposition
+### RC2 local disposition
 
-The local remediation meets the RC2 candidate requirements. Hosted CI,
-the published image scans, SBOM and provenance review, and published
-operator qualification remain open. Stable promotion remains on hold
-pending those checks and disposition of the remaining upstream image
-findings. The separately deployed PostgreSQL service retains its Bookworm
-volume contract. See the
-[security release gate](../security/security-release-gate.md).
+The local controller remediation meets the RC2 candidate requirements.
+Hosted CI, artefact checks, exact image security review, and published operator
+qualification remain open. The official PostgreSQL service retains the Bookworm
+volume contract. The maintainer accepted the assessed residual findings under
+the [security release gate](../security/security-release-gate.md).
+
+## Maintainer scope validation
+
+The production and development Compose definitions and the CI and Release
+workflows match the established RC2 baseline. The release builds and publishes
+one Atlas controller image for both architectures. Compose and Portainer pull
+that image at the selected Atlas release version and pull the official
+`postgres:17-bookworm` image. The database volume still mounts at
+`/var/lib/postgresql/data`, and the database port stays private.
+
+On 2 December 2026, an arm64 Compose smoke test reused the qualified local
+Trixie controller build with the assessed official Bookworm image. The
+frontend, `/health` and `/ready` passed before and after restart, and a data
+fixture persisted on the same volume. All 23 integration tests passed on a
+fresh disposable official PostgreSQL 17.12 Bookworm service, including
+offline restore and concurrent release-cache recovery.
+
+Running the schema-isolated integration fixtures in the initialized smoke
+database failed at migration `000010`. The fixtures' search path excluded
+`public`, where the smoke deployment had installed `pg_trgm`. The smoke
+deployment and the fresh-database integration suite were verified separately.
+
+Workflow lint, shell syntax checks, and 22 simulated release cases passed.
+The cases covered RC2 and stable metadata, prerelease image tags, commit
+mismatches, annotated tags, create-only tag preparation, and existing-release
+and image guards. Documentation validation passed. Previously recorded
+multi-architecture builds, scans, and recovery evidence apply to the retained
+code and image inputs. Hosted validation remains required for the exact RC2
+build and its published artefacts.
+
+## Historical container trials
+
+The Bookworm derivative cleared the three Debian findings in the local trial.
+The maintainer rejected it because maintaining the database image would expand
+the project's infrastructure maintenance. The client-only Trixie controller
+trial is a candidate for 1.1.3.
+
+The trials on 2 December 2026 used controller source `ec8be56` and a trial
+database Dockerfile from the working tree. The controller identified
+itself as `1.1.2-rc.local`. Docker Desktop ran Linux arm64 natively and Linux
+amd64 under emulation. Tests used fresh disposable Compose projects and
+databases, with two cold-volume trials per controller variant.
+
+| Local OCI image | Index digest |
+| --- | --- |
+| Evaluated Bookworm derivative | `sha256:44d948df5b5ed7a83eb901eb54c54d68510feb3da01cf9004d011c12b0da03c2` |
+| Trixie controller | `sha256:d840a9ed1bcf14f79a1021c78794e6a7d540edd9a48e76130cccbd0bc7d5360b` |
+
+| Platform | Database manifest digest | Controller manifest digest |
+| --- | --- | --- |
+| `linux/amd64` | `sha256:e5dd9a3b14bfbea24f2ff6653ec826ba5b6e8ff4ee92f1d32e17bb7aad5c30e9` | `sha256:c7c4e7026f1923b42bb59cc9684a847f04e2955e261524eda03cd910618d452e` |
+| `linux/arm64` | `sha256:0b9ac58337373b3afad46d3bcfbff1f6ef6c265cde65114e85b66d4a571138e3` | `sha256:e05d808dfe4f1b8c6693af9f5a08c6317c3aa907287fe57e2dad9c0ccf32335f` |
+
+Both exports contained SPDX SBOM and SLSA provenance attestations for each
+platform. The local check verified the manifest and attestation digests, the
+attestation subjects, the expected PostgreSQL base materials, and the match
+between the scanned image configurations and the exported platform manifests.
+The [security remediation record](../security/1.1.2-remediation.md#local-scan-comparison)
+has the same-database scan comparison and advisory dispositions.
+
+| Check | Result |
+| --- | --- |
+| Bookworm patch contents | The inventories show identical package sets with just the seven target packages upgraded on both architectures. Trivy 0.77.0 reported zero matches for all three blockers. An intentionally raised package version floor failed the build. |
+| Cold-volume startup and rollback | Both copies of the PostgreSQL 17.12 volume started under the patched service at `/var/lib/postgresql/data`. Stored and actual default `en_US.utf8` collation versions matched at `2.36`. The named `en-US` ICU collation matched at `153.120`. Both indexes returned identical ordered text results. The prior digest restarted on each retained source volume. |
+| Compose readiness and recovery | `/health`, `/ready`, frontend serving, and administrator login passed. The packaged CLI created, preflighted, and restored Standard and Full encrypted archives into separate empty databases on both architectures. Both kept 19 migrations, the administrator and cluster, the matching `0600` credential key, and the restore audit record. Full retained the HA history fixture and Standard excluded it. Sessions and release-cache rows were excluded from both restores. |
+| Client-only trial | The same readiness, administrator login, preflight, Standard and Full recovery, and history checks passed on both architectures using Debian's PostgreSQL 17.12 clients. The trial cleared the two Critical rows in the controller and reduced High matches from 100 to 59. |
+| Engineering regression | Backend tests, Go vet and module verification, the backend race suite, and all 23 integration tests against patched Bookworm passed. The frontend passed all 310 tests across 54 files, asset validation, lint, build, and both npm audits. |
+| Trial release configuration | The experimental Compose files selected both version-matched images and built both services locally with the development overlay. Workflow lint and nine local cases for the trial workflow passed. |
+
+The archive `atlas-dns-1.1.2-bookworm-local-evidence.tar.gz` includes raw scans,
+Debian tracker dispositions, inventories, attestations, and validation logs.
+Its SHA-256 is `3362f23c83de5b13bcb00596cb1107e4805fc59bc6312a8452bfd58513ce563f`.
