@@ -17,11 +17,10 @@ Go, Node.js, npm, Make, Git, and a repository checkout are not required.
 
 ## Download and verify the installer
 
-The example uses published stable `1.1.1`. To qualify a published prerelease,
-set `version` to its exact version without the leading `v`.
+The example uses published stable `1.1.2`.
 
 ```bash
-version=1.1.1
+version=1.1.2
 release_base="https://github.com/benchristian88/atlas-dns/releases/download/v${version}"
 mkdir atlas-dns-install && cd atlas-dns-install
 curl -fsSLO "${release_base}/install-systemd.sh"

@@ -29,9 +29,11 @@ separate.
   DNS probes, HA events, and notification delivery history.
 
 Sessions, short-lived MFA challenges, and controller-release cache data are
-excluded from restore. Safely
-hard-deleted unused revisions/deployments are absent from backups created after
-deletion and do not reappear. Archive status restores as control-plane state.
+excluded from restore. In 1.1.2, the first enabled update check rebuilds the
+release cache. The restored update-check setting controls whether Atlas
+contacts GitHub. Safely hard-deleted unused revisions and deployments are
+absent from backups created after deletion. Archive status restores as
+control-plane state.
 
 ## Create and preflight in the UI
 
@@ -125,6 +127,9 @@ Keep the old database and archive unchanged until all checks pass:
    completion, runtime system settings, and audit.
 6. Statistics/Query Log/HA/delivery history expected for the chosen backup type.
 7. New collector records and no unexpected known gaps.
+8. The restored controller update-check setting. When enabled and GitHub is
+   reachable, verify release information in **System → Updates** with
+   **Check now**.
 
 Keep Enforce disabled until desired and observed state are reviewed. Record
 duration, archive type/size, excluded history, source/target versions, and any

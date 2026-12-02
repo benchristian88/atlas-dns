@@ -8,10 +8,8 @@ documentation, and release engineering enter the candidate.
 
 Release tags include the `v` prefix, while build versions and release output
 directories do not. The reusable forms are `vX.Y.Z-rc.N` / `X.Y.Z-rc.N` for a
-release candidate and `vX.Y.Z` / `X.Y.Z` for a final release. For the current
-release, development builds report `1.1.2-dev`. The next candidate uses
-`v1.1.2-rc.2` for the tag and `1.1.2-rc.2` for artefacts. The final tag is
-`v1.1.2` after qualification.
+release candidate and `vX.Y.Z` / `X.Y.Z` for a final release. The published
+1.1.2 release uses `v1.1.2` for its tag and `1.1.2` for its build version.
 
 Go 1.27.4 is the minimum build version and the compiler/runtime pinned in CI,
 the release workflow, and the Docker builder. Native scripts use the same
@@ -109,52 +107,20 @@ external gate; anonymous pull must be retested afterwards.
 
 ## v1.1.2 qualification
 
-Use the [1.1.2 release notes](../operations/release-1.1.2.md) for product
-changes, the [remediation record](../security/1.1.2-remediation.md) for advisory
-dispositions, and the
-[qualification record](../engineering/release-1.1.2-qualification.md) for
-Phase D2 live acceptance and Phase E1 results. Record further results against
-the exact commit, build version, and platform under test.
+The 1.1.2 release record covers product changes, qualification, and advisory
+dispositions.
+[Release notes](../operations/release-1.1.2.md) ·
+[Security remediation](../security/1.1.2-remediation.md) ·
+[Engineering qualification](../engineering/release-1.1.2-qualification.md)
 
 ### Maintainer checklist
 
-- [ ] Review the RC2 tip and obtain green hosted CI on that exact commit.
-  Run the Release workflow with `version=1.1.2-rc.2` and
-  `publish=false` for a build rehearsal. Check both Linux archives, checksum
-  entries, and Go 1.27.4 build metadata for all four commands in each archive.
-  Verify the controller version, commit and build time. Confirm the
-  multi-platform controller build. Record the official Bookworm digest used
-  in Compose qualification and check it against the
-  [maintainer risk acceptance](../security/1.1.2-remediation.md#maintainer-risk-acceptance-for-bookworm).
-- [ ] Tag the reviewed commit `v1.1.2-rc.2` and push that tag to trigger
-  Release. Verify the GitHub prerelease, notes, and downloads. Confirm the
-  exact GHCR prerelease tag pulls anonymously and its manifest contains
-  `linux/amd64` and `linux/arm64`. Review SBOM and provenance attestations
-  against the published image digest. Check the stable image tags still
-  resolve to their prior digests.
-- [ ] Install the published candidate in clean Docker Compose, Portainer,
-  and Debian 13/systemd environments. Set `ATLAS_DNS_VERSION=1.1.2-rc.2`
-  and select `v1.1.2-rc.2` in Portainer Git mode. Verify pull-only Compose,
-  installer download and checksum enforcement, service health, metadata,
-  persistence, restart, and redeploy. Use packaged artefacts on amd64 and
-  arm64 without installing build tools.
-- [ ] Exercise the supported upgrade baselines and the packaged `v1.1.1 →
-  v1.1.2-rc.2` upgrade with existing state. Back up and preflight before
-  updating, verify the `000019` ledger and schema v2, and restore a verified
-  backup offline into a new empty database. Complete the
-  [recovery checks](../operations/backup-and-restore.md#post-restore-verification).
-- [ ] Complete the remaining security, real AdGuard Home version and listener,
-  browser/PWA, worker, and performance checks from the candidate gate. Verify
-  non-standard port and wildcard behaviour on the installed candidate against
-  the recorded Phase D2 results.
-- [ ] After all required gates pass, promote the reviewed candidate commit
-  with the `v1.1.2` tag. Qualify a new candidate if release-blocking fixes
-  change the commit. Recheck stable assets, checksums, docs, anonymous GHCR
-  pulls, architecture manifest, attestations, stable tags, Compose, installer,
-  and update awareness after publication. Confirm security fixes are on the
-  repository default branch and verify Dependabot alerts #1–#6 close after
-  GitHub rescans. Check the disposition of any alert for GHSA-37g9-w4hg-h9qr
-  and investigate any release-related alert that remains open.
+The release-specific checklist closed on 2 December 2026 with RC2 acceptance
+and stable publication. The engineering record documents the artifact checks,
+maintainer sign-off, and checks without final-build evidence.
+[Final RC2 acceptance](../engineering/release-1.1.2-qualification.md#final-rc2-acceptance) ·
+[Stable release closeout](../engineering/release-1.1.2-qualification.md#stable-release-closeout) ·
+[Checks without final-build evidence](../engineering/release-1.1.2-qualification.md#checks-without-final-build-evidence)
 
 ## v1.1.1 qualification
 

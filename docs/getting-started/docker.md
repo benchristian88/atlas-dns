@@ -18,11 +18,10 @@ and DNS port exposure are not required.
 ## Install a published release
 
 Choose the exact published version and download its production inputs. The
-example uses stable `1.1.1`. For release qualification, substitute the exact
-prerelease version once it has been published.
+example uses stable `1.1.2`.
 
 ```bash
-version=1.1.1
+version=1.1.2
 release_base="https://github.com/benchristian88/atlas-dns/releases/download/v${version}"
 mkdir atlas-dns && cd atlas-dns
 curl -fsSLO "${release_base}/compose.yaml"
@@ -54,8 +53,11 @@ docker compose logs --tail=100 atlas-dns
 ```
 
 Open `PUBLIC_BASE_URL`, create the initial administrator, and follow Setup
-Guide. The named PostgreSQL volume is authoritative persistent state;
-`atlas-dns-work` is restricted temporary workspace.
+Guide. The Atlas controller image runs on Debian 13 Trixie. The database
+service uses the official `postgres:17-bookworm` image and stores persistent
+state in `postgres-data` at `/var/lib/postgresql/data`. The database port is
+private to the Compose network. `atlas-dns-work` is restricted temporary
+workspace.
 
 ## Verify
 

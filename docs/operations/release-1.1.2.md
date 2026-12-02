@@ -1,7 +1,7 @@
 # Atlas DNS Controller 1.1.2
 
-1.1.2 is unreleased. The upgrade baseline is `v1.1.1`.
-[Published v1.1.1 release](https://github.com/benchristian88/atlas-dns/releases/tag/v1.1.1)
+Released 2026-12-02.
+[GitHub Release v1.1.2](https://github.com/benchristian88/atlas-dns/releases/tag/v1.1.2)
 
 ## Non-standard DNS ports
 
@@ -49,9 +49,8 @@ Thanks to Steven Carter (`@stevenwcarter`) for this fix.
 
 - The frontend lockfile includes Vite 6.4.6, Vitest and `@vitest/mocker`
   4.1.12, and `source-map-js` 1.3.0. The Vitest upgrade removed `tinypool`.
-- The full candidate npm audit flagged GHSA-37g9-w4hg-h9qr in `ws`. The
-  development lockfile now selects patched `ws` 8.23.1 within jsdom's existing
-  dependency range.
+- The development lockfile selects patched `ws` 8.23.1 to address
+  GHSA-37g9-w4hg-h9qr within jsdom's existing dependency range.
 - The minimum and pinned Go toolchain is Go 1.27.4. `golang.org/x/text` is
   now 0.44.0 and `golang.org/x/crypto` is 0.59.0, with accompanying `x/sync`
   and `x/sys` updates.
@@ -77,15 +76,17 @@ and image. A tag that points to a different commit blocks publication. See the
 ## Upgrade from v1.1.1
 
 This is a schema-neutral patch for PostgreSQL 17. The migration chain still
-ends at `000019`, and canonical configuration remains at schema v2. Existing
-`/api/v1` routes and payload shapes apply. The two listener fixes affect
-observation and verification of existing fields. AdGuard Home compatibility
-continues to use the legacy `/control` adapter. See the
-[compatibility matrix](compatibility-matrix.md).
+ends at `000019`. Canonical configuration is schema v2, and portable backups
+use format v1. Existing `/api/v1` routes and payload shapes apply. The two
+listener fixes affect observation and verification of existing fields.
+AdGuard Home compatibility continues to use the legacy `/control` adapter.
+[Compatibility matrix](compatibility-matrix.md) ·
+[GitHub Release v1.1.1](https://github.com/benchristian88/atlas-dns/releases/tag/v1.1.1)
 
 Compose and Portainer use the official `postgres:17-bookworm` database image.
-Keep the existing Compose project and `postgres-data` volume. Keep the database
-port private and restrict database access to trusted clients. Follow the
+Keep the existing Compose project and `postgres-data` volume mounted at
+`/var/lib/postgresql/data`. Keep the database port private and restrict
+database access to trusted clients. Follow the
 [Bookworm advisory disposition and operator guidance](../security/1.1.2-remediation.md#maintainer-risk-acceptance-for-bookworm).
 
 Create and preflight a backup and preserve the environment and volumes before
@@ -98,7 +99,7 @@ database using the matching artefact. See the
 
 ## Validation
 
-The maintainer verified the non-standard port, IPv4 wildcard, and controller
-restart workflows on a development build. Automated tests cover the listener
-contract and deployment and drift workflows.
-[Live acceptance and regression evidence](../engineering/release-1.1.2-qualification.md#phase-d2-live-acceptance)
+The maintainer confirmed that the test Proxmox Docker LXC and the production
+native systemd installation were upgraded to published 1.1.2 and were
+operating correctly. Manual acceptance found no further application defects.
+[Release qualification and acceptance record](../engineering/release-1.1.2-qualification.md#stable-release-closeout)

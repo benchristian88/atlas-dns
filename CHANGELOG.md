@@ -5,7 +5,7 @@ All notable changes to Atlas DNS Controller are documented in this file.
 The stable 1.x line follows Semantic Versioning for documented public
 interfaces.
 
-## 1.1.2 - Unreleased
+## 1.1.2 - Released 2026-12-02
 
 See the [1.1.2 release notes](docs/operations/release-1.1.2.md).
 
@@ -23,7 +23,7 @@ See the [1.1.2 release notes](docs/operations/release-1.1.2.md).
 - Added a full npm audit alongside the production-only audit in CI and
   release builds. Both workflows now use verbose govulncheck 1.10.0.
   The [1.1.2 remediation record](docs/security/1.1.2-remediation.md)
-  lists the advisory dispositions and validation results.
+  lists the advisory dispositions.
 
 ### Fixed
 

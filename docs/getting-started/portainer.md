@@ -7,12 +7,15 @@ Docker Compose CLI. There is no Portainer-specific image and no source build.
 
 1. In Portainer, open **Stacks → Add stack → Git repository**.
 2. Use `https://github.com/benchristian88/atlas-dns.git`.
-3. Select the reviewed release tag, such as `v1.1.1`, and Compose path
-   `compose.yaml`.
-4. Add every value from `atlas-dns.env.example` in Portainer's environment
-   editor. Generate unique `POSTGRES_PASSWORD`, `SESSION_SECRET`, and
-   `CREDENTIAL_ENCRYPTION_KEY` values and set `ATLAS_DNS_VERSION` to the
-   selected tag without the leading `v`.
+3. Select the reviewed release tag, such as `refs/tags/v1.1.2`, and Compose
+   path `compose.yaml`.
+4. Add the variables from the matching release's environment sample in
+   Portainer's environment editor. Generate unique `POSTGRES_PASSWORD`,
+   `SESSION_SECRET`, and `CREDENTIAL_ENCRYPTION_KEY` values. Set
+   `PUBLIC_BASE_URL` to the browser-visible HTTPS origin. Set
+   `ATLAS_DNS_VERSION` to the selected tag without the leading `v`
+   (`1.1.2` in this example).
+   [v1.1.2 environment sample](https://github.com/benchristian88/atlas-dns/releases/download/v1.1.2/atlas-dns.env.example)
 5. Deploy the stack and wait for both PostgreSQL and Atlas DNS Controller to be
    healthy.
 
@@ -22,15 +25,16 @@ repository or Compose file.
 
 ## Web Editor or upload workflow
 
-Download the release's `compose.yaml`, paste or upload it into a new stack, add
-the same environment values, and deploy. Variable substitution and named-volume
-behavior are otherwise the same as the CLI workflow.
+Download the matching release's `compose.yaml`, paste or upload it into a new
+stack, add the same environment values, and deploy. Variable substitution and
+named volumes follow the CLI workflow.
+[v1.1.2 Compose file](https://github.com/benchristian88/atlas-dns/releases/download/v1.1.2/compose.yaml)
 
 ## Verify and persist
 
-Open the published port, check `/health` and `/ready`, create the initial
-administrator, and inspect the container health in Portainer. The
-`postgres-data` and `atlas-dns-work` named volumes survive ordinary stack
+Check `/health` and `/ready` on the published port and inspect container
+health in Portainer. Open `PUBLIC_BASE_URL` and create the initial administrator.
+The `postgres-data` and `atlas-dns-work` named volumes survive ordinary stack
 redeploys. Do not enable a Docker socket mount or privileged mode.
 
 ## Update
